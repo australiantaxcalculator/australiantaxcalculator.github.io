@@ -1,0 +1,17 @@
+{
+ "concessional-cap": "61f3e3ad3730660cdf886c498414722feedf577e16dcac04d96bbe31fbb2fef9",
+ "division-293": "4d5e9c16c9ab36142abe15b41d8bf60b8ffc6999cffd57d754e3243abf593a2c",
+ "foreign-resident-tax-rates": "039cacea1bc055b9adcc0eaa9bb4ebe0968f5fbd45d14dda9abd38f5a42ac405",
+ "government-contributions-listo": "b16c3751ca2f7a62e73dfe3d7ac1631287c9d41f03418291381d97dfee17c592",
+ "help-repayment-thresholds": "3fb1e8c426e9c61c6c7b28f999630129b3810ae043b5ad02b14c5518f6ba9e28",
+ "maximum-contribution-base": "fa72c4c93bf58e13b6831d2017ab234f16620fc4e4e6e7762345c5d265bcfba4",
+ "medicare-levy-surcharge": "698ea18a3c6b08604b1890173b8fad3d4e431b7e2616e5657eb1dcb824797724",
+ "medicare-low-income-family": "c613ccf2a88708e725f8f126d4fe86b641d523462a01ddf22d05f6af0d868902",
+ "medicare-low-income-single": "da49a56ba0c856493ed3e5bd052ae8286be201a200830742e19cafa5f91677ef",
+ "resident-tax-rates": "e2d54269a2bfd240e1b1a0a715eab3990922a601ae15bfe4bbbb2998c1eb22b8",
+ "standard-deduction": "d8e825b8bd56a2092c52ccb84007a67392627b1ce23c78927043e5b6ea18afa2",
+ "study-loan-withholding": "19fa9215bfb3369e6e17e31ad4bb7521995986dea35f5c8d1701a226cbc3f260",
+ "super-guarantee": "58e5ba888b0dc174dc31bece3578faf3ac62dcf85d2c43896aa6fa170d7f79d3",
+ "withholding-coefficients": "af2a3e9c5b251c338539eaadeda2ad712592eacb8aeda5fdc7eea91ca5965947",
+ "working-holiday-makers": "49030b05819ac213045b945839e28fd1809ba576c790809a71267ae1c573126b"
+}
