@@ -1,0 +1,17 @@
+[
+  {"name":"resident-tax-rates","url":"https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents","affects":"B.r2026, B.r2027 (resident brackets)"},
+  {"name":"foreign-resident-tax-rates","url":"https://www.ato.gov.au/tax-rates-and-codes/tax-rates-foreign-residents","affects":"B.f (foreign resident brackets)"},
+  {"name":"working-holiday-makers","url":"https://www.ato.gov.au/tax-rates-and-codes/schedule-15-tax-table-for-working-holiday-makers","affects":"B.w (working holiday maker brackets)"},
+  {"name":"medicare-levy-surcharge","url":"https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy-surcharge/medicare-levy-surcharge-income-thresholds-and-rates","affects":"MLS_S, MLS_T, MLS_KID"},
+  {"name":"medicare-low-income-single","url":"https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy/medicare-levy-reduction/medicare-levy-reduction-for-low-income-earners","affects":"ML.lo, ML.hi"},
+  {"name":"medicare-low-income-family","url":"https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy/medicare-levy-reduction/medicare-levy-reduction-family-income","affects":"ML.fam, ML.kid"},
+  {"name":"help-repayment-thresholds","url":"https://www.ato.gov.au/tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds","affects":"HELP"},
+  {"name":"concessional-cap","url":"https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/contributions-caps","affects":"CAP"},
+  {"name":"super-guarantee","url":"https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee","affects":"default employer rate in index.html (input #sg), MCB"},
+  {"name":"maximum-contribution-base","url":"https://www.ato.gov.au/businesses-and-organisations/super-for-employers/paying-super-on-payday/what-payments-are-qualifying-earnings/maximum-contributions-base","affects":"MCB"},
+  {"name":"division-293","url":"https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/division-293-tax","affects":"D293, D293_RATE"},
+  {"name":"government-contributions-listo","url":"https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/government-contributions","affects":"LISTO"},
+  {"name":"standard-deduction","url":"https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/claiming-deductions","affects":"STD_DED"},
+  {"name":"withholding-coefficients","url":"https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-1-statement-of-formulas-for-calculating-amounts-to-be-withheld/coefficients-to-use-in-formulas-for-withholding-from-weekly-payments","affects":"W1, W2, W3"},
+  {"name":"study-loan-withholding","url":"https://www.ato.gov.au/tax-rates-and-codes/schedule-8-statement-of-formulas-for-calculating-study-and-training-support-loans-components","affects":"STSL_T, STSL_N"}
+]

@@ -1,0 +1,6 @@
+/* Written automatically by scripts/check_ato.py each month. Do not edit by hand. */
+const CHECK_LOG=
+[
+ {"at":"2026-12-12T07:03:00Z","by":"manual review","checked":15,"changed":[],"failed":[],"note":"All rates checked against ato.gov.au across incomes from $18,000 to $1,000,000; added LISTO"}
+]
+;
