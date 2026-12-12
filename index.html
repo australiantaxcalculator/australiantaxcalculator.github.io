@@ -4,10 +4,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE calm, exact utility. IDEA a payslip and a tax return side by side. PICTURE take-home and refund figures large beside the inputs. COLOUR deep sea, sky, pink. TYPE Hanken Grotesk. LAYOUT inputs left in folding groups, results right; stack on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#eef4f9,#06182b);--card:light-dark(#fff,#0c2238);--line:light-dark(#d5e2ee,#1c3a58);--dev:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--gold:#ffd166;--mint:#7be0c3;--vio:#b8a4ff;--ink:light-dark(#0a2540,#e8f3fb);--mut:light-dark(#4a6178,#9fb6ca)}
+:root{color-scheme:light dark;--bg:light-dark(#eef4f1,#071c1a);--card:light-dark(#fff,#0e2926);--line:light-dark(#d3e2dc,#1f443f);--dev:#0f3d39;--dev2:#16594f;--sky:#f6c453;--pink:#ff7a5c;--gold:#f59ec0;--mint:#58c4e6;--vio:#b9a6ff;--ink:light-dark(#10302c,#e4f2ee);--mut:light-dark(#566e68,#9cb9b2);--acc:light-dark(#16594f,#7fd6bd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg) linear-gradient(180deg,light-dark(#dcebe4,#0b2a26) 0,transparent 420px) no-repeat;color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
 h1{font-weight:300;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
@@ -33,8 +33,11 @@ input:focus-visible,select:focus-visible,.seg button:focus-visible,.btn:focus-vi
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1 1 auto;font:500 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--dev);color:#fff;border-color:var(--dev)}
-.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:400;margin:0}.chk input{width:22px;min-height:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pink)}
+.seg button[aria-pressed=true]{background:var(--dev);color:#fff;border-color:var(--dev)}.seg button:hover{border-color:var(--acc)}
+.chk input,input[type=range]{accent-color:var(--acc)}
+input[type=range]{width:100%;min-height:28px;padding:0;border:0;background:none;margin-top:10px}
+.grp,.card{transition:box-shadow .2s,border-color .2s}.grp:hover,.card:hover{border-color:light-dark(#b9d3c9,#2c5a53)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:400;margin:0}.chk input{width:22px;min-height:22px;height:22px;flex:none;margin-top:1px}
 .hint{font-size:13px;color:var(--mut);margin:4px 0 0}
 [hidden]{display:none!important}
 </style>
@@ -49,6 +52,7 @@ input:focus-visible,select:focus-visible,.seg button:focus-visible,.btn:focus-vi
       <label for="inc">Pay</label>
       <div class="row"><input id="inc" inputmode="decimal" value="50000" autocomplete="off">
       <select id="unit"><option value="year">per year</option><option value="month">per month</option><option value="fortnight">per fortnight</option><option value="week">per week</option><option value="day">per day</option><option value="hour">per hour</option></select></div>
+      <input type="range" id="sl" min="0" max="400000" step="1000" value="50000" aria-label="Annual pay slider">
     </div>
     <div class="two">
       <div><label for="hpw">Full-time hours / week</label><input id="hpw" inputmode="decimal" value="38"></div>
@@ -70,7 +74,8 @@ input:focus-visible,select:focus-visible,.seg button:focus-visible,.btn:focus-vi
     <label class="chk"><input type="checkbox" id="tft" checked> I claim the tax-free threshold from this employer</label>
     <label class="chk"><input type="checkbox" id="hlp"> I have a HELP, VSL, SSL, TSL or SFSS study loan</label>
     <div><label for="ded">Work and other deductions (per year)</label><input id="ded" inputmode="decimal" value="0"></div>
-    <label class="chk"><input type="checkbox" id="std" checked> Use the $1,000 standard deduction if it's higher (2026–27 onwards, residents)</label>
+    <label class="chk"><input type="checkbox" id="std"> Apply the optional $1,000 standard deduction for work expenses, if higher than my actual deductions (2026–27 onwards, residents)</label>
+    <p class="hint" style="margin-top:-6px">You can claim either this standard amount without receipts, or your actual work expenses with records, not both.</p>
   </div></details>
 
   <details class="grp"><summary>Super <small id="s_sup"></small></summary><div class="body">
@@ -105,23 +110,26 @@ input:focus-visible,select:focus-visible,.seg button:focus-visible,.btn:focus-vi
     </div>
   </div></details>
 
-  <details class="grp"><summary>Save &amp; share</summary><div class="body">
-    <p class="hint" style="margin:0">Copy a code that holds all your inputs, then paste it here later or send it to someone to load.</p>
-    <div class="seg"><button type="button" class="btn" id="cpcode">Copy settings code</button><button type="button" class="btn" id="cpxl">Copy summary for Excel</button></div>
-    <div class="row"><input id="codein" placeholder="Paste a settings code" autocomplete="off"><div class="seg"><button type="button" class="btn" id="ldcode">Load</button></div></div>
-    <p class="hint" id="msg" role="status"></p>
-  </div></details>
+  <div class="grp acts">
+    <div class="seg"><button type="button" id="prt">Print or save as PDF</button><button type="button" id="csv">Download for Excel</button><button type="button" id="lnk">Copy share link</button></div>
+    <p class="hint" id="msg" role="status" style="margin:0">Your inputs are remembered on this device. A share link opens the calculator with the same inputs.</p>
+  </div>
 </form>
 
 <style>
 .res{display:grid;gap:16px}
-.out{background:var(--dev);color:#fff;border-radius:24px;padding:24px;box-shadow:0 24px 50px -24px #0a254099}
+.out{background:linear-gradient(155deg,var(--dev),var(--dev2));color:#fff;border-radius:24px;padding:24px;box-shadow:0 24px 50px -24px #0f3d3999}
 .lab{color:var(--sky);font-size:14px}
 .big{font-weight:300;font-size:clamp(40px,8vw,60px);line-height:1.05;margin:4px 0 2px;white-space:nowrap}
 .per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 18px}
-.per div{background:#ffffff12;border-radius:12px;padding:10px}.per b{display:block;font-weight:500;font-size:17px;white-space:nowrap}.per span{font-size:13px;color:#c9dcec}
+.per div{background:#ffffff14;border-radius:12px;padding:10px}.per b{display:block;font-weight:500;font-size:17px;white-space:nowrap}.per span{font-size:13px;color:#c9dcec}
 .per div.on{outline:2px solid var(--sky)}
-.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#ffffff18;margin-bottom:8px}.bar i{display:block;height:100%}
+.ring{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;margin:4px 0 16px}
+#donut{width:150px;height:150px;transform:rotate(-90deg)}#donut circle{fill:none;stroke-width:16;transition:stroke-dasharray .5s,stroke-dashoffset .5s,opacity .2s}
+.lg{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}.lg li{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;cursor:default}
+.lg li:hover,.lg li.hi{background:#ffffff18}.lg i{width:11px;height:11px;border-radius:3px;flex:none}.lg b{margin-left:auto;font-weight:500;white-space:nowrap}.lg small{color:#bcd8d0;width:3.2em;text-align:right}
+#donut.dim circle{opacity:.25}#donut.dim circle.hi{opacity:1}
+@media(max-width:460px){.ring{grid-template-columns:minmax(0,1fr);justify-items:center}.lg{width:100%}}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#c9dcec;margin-bottom:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td{padding:8px 0;border-top:1px solid #ffffff1c;vertical-align:top}td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:10px}
@@ -130,18 +138,18 @@ td small{display:block;color:#a9c3d8;font-size:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
 .card td{border-top-color:var(--line)}.card td small{color:var(--mut)}.card tr.tot td{border-top-color:var(--ink)}
 .card .big{font-size:clamp(32px,6vw,44px)}.card .lab{color:var(--mut)}
-.pos{color:light-dark(#0b7a5a,var(--mint))}.neg{color:light-dark(#c2185b,var(--pink))}
+.pos{color:light-dark(#11705a,#7fd6bd)}.neg{color:light-dark(#c2185b,var(--pink))}
 .warn{background:#ff5c8a1f;border:1px solid #ff5c8a66;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
 .warn:empty{display:none}
 </style>
 <div class="res">
+  <section class="card psum" id="psum"></section>
   <section class="out" aria-live="polite">
     <div class="lab">Take-home pay per year</div>
     <div class="big" id="net">$0</div>
     <div class="lab" id="eff"></div>
     <div class="per" id="per"></div>
-    <div class="bar" id="bar"></div>
-    <div class="leg"><span><i style="background:var(--sky)"></i>Take-home</span><span><i style="background:var(--pink)"></i>Income tax</span><span><i style="background:var(--gold)"></i>Medicare</span><span><i style="background:var(--vio)"></i>HELP</span><span><i style="background:var(--mint)"></i>Into super</span></div>
+    <div class="ring"><svg id="donut" viewBox="0 0 120 120" aria-hidden="true"></svg><ul class="lg" id="lg"></ul></div>
     <table id="tb"></table>
   </section>
   <section class="card" aria-live="polite">
@@ -179,9 +187,20 @@ td small{display:block;color:#a9c3d8;font-size:12px}
   <details><summary>Monthly ATO check log</summary><div class="bd" id="checklog"></div></details>
 </section>
 
+<style>
+.psum{display:none}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff}.wrap{padding:0}.in,.info details:not(#ratesd),.stamp~details{display:none!important}
+ .grid{grid-template-columns:minmax(0,1fr)}.psum{display:block}.psum table td{border-top:1px solid #ddd}
+ .out,.card{box-shadow:none;padding:14px 16px;border-radius:12px}.res{gap:8px}h1{font-size:24px}.sub{margin-bottom:10px}
+ .big{font-size:34px!important}.per{margin:8px 0}.ring{grid-template-columns:110px 1fr;margin:0 0 8px}#donut{width:110px;height:110px}
+ td{padding:4px 0}table{font-size:12.5px}.psum table{columns:2}.info{display:none}.notes{font-size:10px;margin-top:8px;max-width:none}.notes p:not(:last-child){display:none}.notes p{margin:0 0 4px}@page{margin:10mm}
+}
+</style>
 <style>.notes{font-size:14px;color:var(--mut);margin-top:24px;max-width:800px}.notes a{color:inherit}.notes p{margin:0 0 10px}</style>
 <div class="notes">
-<p><b>Income tax.</b> Residents 2026–27: nil to $18,200, 15% to $45,000 (16% in 2025–26), 30% to $135,000, 37% to $190,000, 45% above. Foreign residents: 30% from the first dollar, no Medicare levy. Working holiday makers: 15% to $45,000, then the resident rates, no Medicare levy. Residents get the low income tax offset (up to $700) and, from 2026–27, a standard deduction of up to $1,000 for work expenses.</p>
+<p><b>Income tax.</b> Residents 2026–27: nil to $18,200, 15% to $45,000 (16% in 2025–26), 30% to $135,000, 37% to $190,000, 45% above. Foreign residents: 30% from the first dollar, no Medicare levy. Working holiday makers: 15% to $45,000, then the resident rates, no Medicare levy. Residents get the low income tax offset (up to $700) and, from 2026–27, can choose a standard deduction of up to $1,000 for work expenses instead of actual expenses (off by default; tick it under Tax settings).</p>
 <p><b>Medicare.</b> 2% levy, reduced for singles with taxable income between $28,011 and $35,013, or by family income from $47,238 plus $4,338 per child. Surcharge of 1–1.5% without hospital cover above $105,000 single or $210,000 family (plus $1,500 per child after the first) in 2026–27.</p>
 <p><b>HELP.</b> From 2025–26, repayments are 15% of income above the minimum ($69,528 in 2026–27; $67,000 in 2025–26), 17% in the next band, and 10% of all income from $186,051 ($179,286 in 2025–26). Repayment income includes salary-sacrificed super and reportable fringe benefits.</p>
 <p><b>Withholding and refund.</b> PAYG withheld uses the ATO Schedule 1 formulas for payments from 1 July 2026 (scale 2 or 1, scale 3 for foreign residents) plus the study loan component, and Schedule 5 marginal method for bonuses. The refund compares that with your assessed tax. Results can differ from your payslip by a few dollars because of rounding. Withholding coefficients for 2025–26 aren't loaded, so the refund is shown for 2026–27 only.</p>
@@ -198,6 +217,10 @@ td small{display:block;color:#a9c3d8;font-size:12px}
 const $=id=>document.getElementById(id);
 const st={pk:'ex'};
 const money=n=>(n<-0.5?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-AU');
+const esc2=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function countTo(el,to){const from=el._v??to;el._v=to;if(RM||Math.abs(to-from)<1){el.textContent=money(to);return}
+ const t0=performance.now(),d=450;cancelAnimationFrame(el._r);const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=money(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(f)};el._r=requestAnimationFrame(f)}
 const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
 const pos=v=>Math.max(0,num(v));
 const val=id=>pos($(id).value), on=id=>$(id).checked;
@@ -274,12 +297,15 @@ function calc(){
  if(yr==='2027'){const tft=on('tft');const reg=wPeriod(per,cyc,res,tft,HL);wh=reg*cyc;
   if(bon){const wkReg=(cash-bon)/52;whB=Math.round((wWeek(wkReg+bon/52,res,tft,HL)-wWeek(wkReg,res,tft,HL))*52);wh+=whB}}
  // ---- render main
- $('net').textContent=money(net);
+ countTo($('net'),net);
  const mrate=marg(ti,br)+(R&&ti>ML.hi?MEDICARE_RATE:0)+(HL&&rpi>HELP[yr][0]?(rpi>HELP[yr][3]?.10:rpi>HELP[yr][1]?.17:.15):0);
  $('eff').textContent=gross>0?`Effective rate ${(all/Math.max(gross,1)*100).toFixed(1)}% of gross · marginal ${(mrate*100).toFixed(0)}%`:'';
  $('per').innerHTML=[['Monthly',12],['Fortnightly',26],['Weekly',52]].map(([l,d])=>`<div class="${d===cyc?'on':''}"><b>${money(net/d)}</b><span>${l}</span></div>`).join('');
  const tot=gross+sg,p=v=>tot>0?Math.max(0,v/tot*100):0;
- $('bar').innerHTML=`<i style="width:${p(net+pbi+nlPre+ecm)}%;background:var(--sky)"></i><i style="width:${p(tax)}%;background:var(--pink)"></i><i style="width:${p(med+sur)}%;background:var(--gold)"></i><i style="width:${p(hl)}%;background:var(--vio)"></i><i style="width:${p(sg+ss+pc)}%;background:var(--mint)"></i>`;
+ const segs=[['Take-home',net+pbi+nlPre+ecm,'--sky'],['Income tax',tax,'--pink'],['Medicare',med+sur,'--gold'],['Study loan',hl,'--vio'],['Super',sg+ss+pc,'--mint']].filter(x=>x[1]>0.5);
+ const C=2*Math.PI*48;let accu=0;
+ $('donut').innerHTML=`<circle cx="60" cy="60" r="48" stroke="#ffffff18" stroke-dasharray="${C} 0"></circle>`+segs.map((x,i)=>{const len=p(x[1])/100*C,o=-accu;accu+=len;return `<circle data-i="${i}" cx="60" cy="60" r="48" stroke="var(${x[2]})" stroke-dasharray="${Math.max(0,len-1.5)} ${C}" stroke-dashoffset="${o}"></circle>`}).join('');
+ $('lg').innerHTML=segs.map((x,i)=>`<li data-i="${i}"><i style="background:var(${x[2]})"></i>${x[0]}<b>${money(x[1])}</b><small>${p(x[1]).toFixed(0)}%</small></li>`).join('');
  const rows=[['Salary (excl. super)'+(scale<1?`<small>${Math.round(fte*100)}% of full-time</small>`:''),sal]];
  if(ot)rows.push(['Overtime',ot]);if(bon)rows.push(['Bonus',bon]);
  if(ss)rows.push(['Salary sacrifice to super',-ss]);
@@ -330,6 +356,7 @@ function calc(){
  $('s_sup').textContent=`${+(rate*100).toFixed(2)}%`+(ss?' + sacrifice':'');
  $('s_pkg').textContent=[pbi?money(pbi)+' packaged':'',NL?'Novated lease':''].filter(Boolean).join(' · ');
  $('s_med').textContent=on('phi')?'Hospital cover':'No hospital cover';
+ $('psum').innerHTML='<div class="lab">Your inputs</div><table>'+[['Income year',$('yrS').selectedOptions[0].text],['Residency',$('resS').selectedOptions[0].text],['Pay',money(a)+' '+$('unit').selectedOptions[0].text+(scale<1?' at '+Math.round(fte*100)+'% of full time':'')],['Paid',$('cyc').selectedOptions[0].text],['Study loan',HL?'Yes':'No'],['Private hospital cover',on('phi')?'Yes':'No'],['Employer super',(rate*100).toFixed(2).replace(/\.?0+$/,'')+'%'+(ss?', salary sacrifice '+money(ss):'')]].map(([k,v])=>`<tr><td>${k}</td><td>${esc2(v)}</td></tr>`).join('')+'</table><p class="hint">Printed '+new Date().toLocaleString('en-AU')+' from '+esc2(location.href.split('#')[0])+'. For study and education only.</p>';
  last={sal,ot,bon,gross,ti,base,off,tax,med,sur,hl,all,net,sg,cc,fundTax,d293,sn,wh,yr,res,listo};
  try{localStorage.setItem('austax',code())}catch(e){}
 }
@@ -347,11 +374,13 @@ function buildCf(){for(const el of document.querySelectorAll('#cfrows input'))sa
  for(let y=yr-5;y<yr;y++)h+=`<div class="row"><label for="cf${y}" style="margin:0;align-self:center">${fy(y)} <small style="color:var(--mut);font-weight:400">cap ${money(CAP[y])}</small></label><input id="cf${y}" inputmode="decimal" placeholder="Contributed"></div>`;
  $('cfrows').innerHTML=h;for(let y=yr-5;y<yr;y++)if(saved['cf'+y]!=null)$('cf'+y).value=saved['cf'+y]}
 const msg=t=>{$('msg').textContent=t};
-async function copy(t,ok){try{await navigator.clipboard.writeText(t);msg(ok)}catch(e){$('codein').value=t;msg('Copying was blocked; the text is in the box above. Select it and copy.')}}
-$('cpcode').addEventListener('click',()=>copy(code(),'Settings code copied.'));
-$('cpxl').addEventListener('click',()=>{const L=last,r=[['Item','Annual'],['Salary',L.sal],['Overtime',L.ot],['Bonus',L.bon],['Gross pay',L.gross],['Taxable income',L.ti],['Tax on taxable income',L.base],['Low income tax offset',-L.off],['Income tax',L.tax],['Medicare levy',L.med],['Medicare levy surcharge',L.sur],['Study loan repayment',L.hl],['Total tax',L.all],['Take-home pay',L.net],['Employer super',L.sg],['Concessional contributions',L.cc],['Contributions tax',L.fundTax],['Division 293',L.d293],['Net into super',L.sn],['PAYG withheld',L.wh??''],['Refund',L.wh==null?'':L.wh-L.all]];
- copy(r.map(x=>x.map(v=>typeof v==='number'?Math.round(v):v).join('\t')).join('\n'),'Summary copied. Paste it into Excel or Google Sheets.')});
-$('ldcode').addEventListener('click',()=>{try{load($('codein').value);msg('Settings loaded.')}catch(e){msg('That code could not be read.')}});
+const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
+$('prt').addEventListener('click',()=>{if(framed){msg('Printing works on the published site. Open the GitHub Pages address to print or save as PDF.');return}window.print()});
+$('csv').addEventListener('click',()=>{const L=last,r=[['Item','Annual ($)'],['Salary',L.sal],['Overtime',L.ot],['Bonus',L.bon],['Gross pay',L.gross],['Taxable income',L.ti],['Tax on taxable income',L.base],['Low income tax offset',-L.off],['Income tax',L.tax],['Medicare levy',L.med],['Medicare levy surcharge',L.sur],['Study loan repayment',L.hl],['Total tax, Medicare and HELP',L.all],['Take-home pay',L.net],['Employer super',L.sg],['Concessional contributions',L.cc],['Contributions tax',L.fundTax],['Division 293',L.d293],['Net into super',L.sn],['PAYG withheld',L.wh??''],['Expected refund',L.wh==null?'':L.wh-L.all],[],['Income year',$('yrS').selectedOptions[0].text],['Residency',$('resS').selectedOptions[0].text],['Rates last edited',RATES_UPDATED],['For study and education only','']];
+ const csv='﻿'+r.map(x=>x.map(v=>{v=typeof v==='number'?Math.round(v):String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tax-estimate-'+L.yr+'.csv';document.body.appendChild(a);a.click();a.remove();
+ msg(framed?'Downloads work on the published site. Open the GitHub Pages address to download.':'Downloaded. Open the file in Excel, Numbers or Google Sheets.')});
+$('lnk').addEventListener('click',async()=>{const url=location.href.split('#')[0]+'#s='+encodeURIComponent(code());try{await navigator.clipboard.writeText(url);msg('Link copied. Anyone who opens it sees the calculator with your inputs.')}catch(e){msg('Copying was blocked. Copy this link: '+url)}});
 $('pk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pk=b.dataset.v;for(const x of $('pk').children)x.setAttribute('aria-pressed',x===b);calc()});
 $('cfrows').addEventListener('input',calc);
 $('yrS').addEventListener('change',()=>{buildCf();calc()});
@@ -391,8 +420,15 @@ $('ratesview').innerHTML=
 $('changelog').innerHTML=tbl(['Date','Change','Source'],RATE_CHANGES.map(([d,c,src])=>`<tr><td class="n">${esc(d)}</td><td>${esc(c)}</td><td>${esc(src)}</td></tr>`).join(''));
 $('checklog').innerHTML=(typeof CHECK_LOG==='undefined'||!CHECK_LOG.length)?'<p>No checks yet.</p>':tbl(['When','By','Pages','Result'],CHECK_LOG.slice().reverse().map(e=>`<tr><td class="n">${dt(e.at)}</td><td>${esc(e.by)}</td><td class="n">${esc(e.checked)}</td><td>${e.changed.length?'Changed: '+e.changed.map(esc).join(', '):'No changes'}${e.failed.length?'<br>Unreadable: '+e.failed.map(esc).join(', '):''}${e.note?'<br><small>'+esc(e.note)+'</small>':''}</td></tr>`).join(''));
 
+function syncSl(){const yr=$('unit').value==='year';$('sl').hidden=!yr;if(yr)$('sl').value=Math.min(400000,val('inc'))}
+$('sl').addEventListener('input',()=>{$('inc').value=$('sl').value;calc()});
+$('inc').addEventListener('input',syncSl);$('unit').addEventListener('change',syncSl);
+$('lg').addEventListener('mouseover',e=>{const li=e.target.closest('li');if(!li)return;$('donut').classList.add('dim');for(const c of $('donut').querySelectorAll('circle[data-i]'))c.classList.toggle('hi',c.dataset.i===li.dataset.i)});
+$('lg').addEventListener('mouseleave',()=>$('donut').classList.remove('dim'));
 buildCf();
-let restored=false;try{const c=localStorage.getItem('austax');if(c){load(c);restored=true}}catch(e){}
+let restored=false;const hs=location.hash.match(/^#s=(.+)$/);if(hs){try{load(decodeURIComponent(hs[1]));restored=true;history.replaceState(null,'',location.pathname)}catch(e){}}
+if(!restored){try{const c=localStorage.getItem('austax');if(c){load(c);restored=true}}catch(e){}}
 if(!restored)calc();
+syncSl();
 }</script>
 </body></html>
