@@ -8,27 +8,79 @@ on:
 permissions:
   contents: write
   issues: write
+  pull-requests: write
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check the ATO pages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Read the ATO pages
         run: python3 scripts/check_ato.py
-      - name: Save check log and page fingerprints
+
+      - name: Compare ATO figures with rates.js
+        id: propose
+        run: |
+          python3 scripts/propose_update.py | tee out.txt
+          echo "changed=$(sed -n 's/^changed=\([0-9]*\).*/\1/p' out.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Safety checks on the proposed rates
+        id: sanity
+        if: steps.propose.outputs.changed != '0'
+        continue-on-error: true
+        run: node tests/sanity.js
+
+      - name: Calculator results under the proposed rates
+        if: steps.propose.outputs.changed != '0' && steps.sanity.outcome == 'success'
+        continue-on-error: true
+        run: |
+          pip install -q playwright==1.48.0 && python -m playwright install --with-deps chromium >/dev/null
+          { echo; echo "## Calculator results that move with these rates"; echo; echo "These are expected when rates change. Check they look sensible, then approve."; echo '```'; python tests/run_tests.py 2>&1 | tail -40 || true; echo '```'; } >> update-report.md
+
+      - name: Save the check log (no rate changes)
         run: |
           git config user.name "rate-watch"
           git config user.email "rate-watch@users.noreply.github.com"
-          git add scripts/snapshots.json log.js
+          git stash push rates.js --quiet || true
+          git add scripts/snapshots.json scripts/pages log.js
           if ! git diff --cached --quiet; then
             git commit -m "Monthly ATO check $(date +%Y-%m-%d)"
             git push
           fi
-      - name: Open an issue if anything needs attention
+          git stash pop --quiet || true
+
+      - name: Propose the rate update for approval
+        if: steps.propose.outputs.changed != '0' && steps.sanity.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BR="ato-update-$(date +%Y%m%d)"
+          V="$(date +%Y%m%d)"
+          sed -i -E "s/(rates\.js|log\.js)\?v=[0-9a-z]+/\1?v=${V}/g" index.html
+          git checkout -b "$BR"
+          git add rates.js index.html
+          git commit -m "Proposed ATO rate update $(date +%Y-%m-%d)"
+          git push -u origin "$BR"
+          gh pr create --title "ATO rates changed: approve update ($(date +%Y-%m-%d))" --body-file update-report.md --base main --head "$BR"
+
+      - name: Alert if the update failed its safety checks
+        if: steps.propose.outputs.changed != '0' && steps.sanity.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "The ATO figures changed, but the proposed rates failed the safety checks, so nothing was proposed or published."; echo; echo "This usually means the ATO page changed layout or only part of a table was read. Please check by hand."; echo; cat update-report.md; } > alert.md
+          gh issue create --title "ATO rates changed: needs a manual check ($(date +%Y-%m-%d))" --body-file alert.md
+
+      - name: Alert about pages that changed wording or couldn't be read
+        if: steps.propose.outputs.changed == '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -s report.md ]; then
-            gh issue create --title "ATO pages changed: check rates ($(date +%Y-%m-%d))" --body-file report.md
+            { cat report.md; echo; cat update-report.md; } > alert.md
+            gh issue create --title "ATO pages changed wording: quick check ($(date +%Y-%m-%d))" --body-file alert.md
           fi
