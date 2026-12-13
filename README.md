@@ -18,9 +18,15 @@ A personal tool for study and education purposes only, not affiliated with the A
 3. **Settings → Actions → General → Workflow permissions**: choose "Read and write permissions".
 4. **Actions → Check ATO rates → Run workflow** to run the first check now. It saves a fingerprint of each page; later runs compare against it.
 
-## Each month
-- The check runs automatically on the 1st (morning of the 2nd in Australia) and adds a line to the page's "Monthly ATO check log".
-- If an ATO page changed, GitHub opens an **issue** listing the page and the figures in `rates.js` it affects, and emails you.
-- Open the page, compare, edit `rates.js` on GitHub (pencil icon), set `RATES_UPDATED` to now and add a line at the top of `RATE_CHANGES`. Commit; the site refreshes within a minute or two.
+## Each month (automatic, with your approval)
+1. On the 1st of each month GitHub reads the ATO pages listed in `scripts/watchlist.json` and saves their text in `scripts/pages/`.
+2. `scripts/propose_update.py` reads the key figures (tax brackets, HELP thresholds, Medicare levy surcharge, concessional cap, maximum contribution base, Division 293, LISTO, seniors offset, Medicare low-income thresholds, standard deduction) and compares them with `rates.js`.
+3. If a figure differs, `tests/sanity.js` checks the new rates make sense. If they pass, GitHub opens a **pull request** showing what changed, and emails you. Click **Merge pull request** to publish; the site updates a couple of minutes later. Nothing changes on the site until you merge.
+4. If the checks fail, a page can't be read, or only wording changed, GitHub opens an **issue** instead, with the changed wording, for a quick manual look.
+5. Figures the checker can't read (the PAYG withholding formulas) are covered by the wording alert; update those in `rates.js` by hand.
 
-A changed page doesn't always mean a changed rate; ATO pages also change wording. Expect alerts around the May Budget, 1 July and February (super cap indexation).
+One-time setting needed: **Settings → Actions → General → Workflow permissions**: choose "Read and write permissions" and tick **"Allow GitHub Actions to create and approve pull requests"**.
+
+New income years appear in the calculator's year menu automatically once every figure for that year is in `rates.js`.
+
+Expect proposals around the May Budget, 1 July and February (super cap indexation).

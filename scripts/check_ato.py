@@ -39,6 +39,11 @@ for item in json.loads(watch.read_text()):
     except Exception as e:
         failed.append((item, str(e)))
         continue
+    pages = here / "pages"; pages.mkdir(exist_ok=True)
+    tp = pages / f"{name}.txt"
+    if tp.exists():
+        tp.with_suffix(".prev").write_text(tp.read_text())
+    tp.write_text(text + "\n")
     h = hashlib.sha256(text.encode()).hexdigest()
     if name not in old:
         first.append(item)

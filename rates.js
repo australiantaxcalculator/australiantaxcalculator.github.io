@@ -5,6 +5,7 @@
    The page shows both automatically. Monthly check results are written separately to log.js. */
 const RATES_UPDATED='2026-12-13T21:00:00+11:00';  // when a person last edited or confirmed these figures
 const RATE_CHANGES=[   // newest first: [date, what changed, ATO source]
+ ['2026-12-13','Reportable fringe benefits now counted only when their taxable value is over $2,000','ato.gov.au reportable fringe benefits'],
  ['2026-12-13','Corrected foreign resident withholding (scale 3) to the published ATO coefficients; added 2025-26 withholding (Schedule 1 and Schedule 8), Medicare exemption scales 5 and 6, seniors and pensioners tax offset; confirmed 2025-26 surcharge thresholds','ato.gov.au Schedule 1, Schedule 8, SAPTO, Medicare levy surcharge'],
  ['2026-12-12','Added low income super tax offset (LISTO): up to $500 when adjusted taxable income is $37,000 or less','ato.gov.au government contributions'],
  ['2026-12-12','Added HELP marginal repayment bands, Medicare low-income and family thresholds, PAYG Schedule 1 and Schedule 8 coefficients, working holiday maker rates','ato.gov.au tax rates and codes'],
@@ -35,7 +36,8 @@ const ML={2026:{lo:28011,hi:35013,fam:47238,kid:4338,slo:44268,shi:55335,sfam:61
  2027:{lo:28011,hi:35013,fam:47238,kid:4338,slo:44268,shi:55335,sfam:61623,provisional:true}};
 // Seniors and pensioners tax offset (single): maximum, shading-out threshold, cut-out threshold; reduces by 12.5c per $1
 const SAPTO={2026:{max:2230,sh:34919,cut:52759},2027:{max:2230,sh:36034,cut:53874},rate:.125};
-const PB={pbi:15900,hos:9010}, GU=1.8868;
+const PB={pbi:15900,hos:9010}, GU=1.8868;   // packaging caps; FBT type 2 gross-up rate
+const RFB_MIN=2000;                  // fringe benefits are reported only when taxable value is over $2,000 (FBT year)
 // PAYG withholding, weekly coefficients [earnings less than, a, b]: y = a*x - b
 // s1 no tax-free threshold, s2 tax-free threshold, s3 foreign resident, s5 full / s6 half Medicare exemption,
 // lT / lN study loan component with / without tax-free threshold (Schedule 8, marginal repayment system).
