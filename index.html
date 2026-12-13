@@ -73,7 +73,7 @@ details.grp>summary small{font-weight:400;color:var(--mut);font-size:13px;margin
 details.grp>.body{padding:0 18px 18px;display:grid;gap:14px}
 summary:focus-visible{outline:3px solid var(--sky);outline-offset:-3px;border-radius:18px}
 label{font-weight:500;font-size:14px;display:block;margin-bottom:6px}
-input,select{width:100%;font:16px "Hanken Grotesk",sans-serif;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+input,select{width:100%;font-variant-numeric:tabular-nums;font:16px "Hanken Grotesk",sans-serif;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
 input:focus-visible,select:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
 .row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -217,10 +217,12 @@ td small{display:block;color:#a9c3d8;font-size:12px}
     <div class="bk" id="bk"></div>
     <p class="hint" id="bkn"></p>
   </section>
-  <section class="card noprint" aria-live="polite">
-    <div class="lab">Income rise: what if?</div>
-    <div class="row" style="margin-top:8px"><div><label for="rise">Rise (per year, before tax)</label><input id="rise" inputmode="decimal" value="5000"></div>
-    <div><label for="riseU">or as</label><select id="riseU"><option value="d">dollars</option><option value="p">percent</option></select></div></div>
+  <section class="card noprint" aria-live="polite" id="riseCard">
+    <div class="lab">Income rise</div>
+    <div class="row" style="margin-top:8px"><div><label for="rise">Rise (per year, before tax)</label><input id="rise" inputmode="decimal" value="" placeholder="e.g. 5000"></div>
+    <div><label for="riseU">as</label><select id="riseU"><option value="d">dollars</option><option value="p">percent</option></select></div></div>
+    <div style="margin-top:10px"><label for="rised">Starts on (optional) <button type="button" class="tip" aria-label="Explain" data-t="Add the date the rise starts to include it in this year&#39;s figures, pro-rated by day, including tax, HELP, super and Division 293. Leave blank to see the effect without changing the figures.">?</button></label><input id="rised" type="date"></div>
+    <p class="hint rzn" id="rzn"></p>
     <div class="rz" id="rz"></div>
   </section>
   <section class="card" aria-live="polite">
@@ -394,7 +396,7 @@ const YEARS=Object.keys(B).filter(k=>/^r\d{4}$/.test(k)).map(k=>+k.slice(1)).fil
  $('yrS').innerHTML=YEARS.map(y=>`<option value="${y}"${y===def?' selected':''}>${y-1}–${String(y).slice(2)}</option>`).join('');
  for(const o of $('yrS').options)o.defaultSelected=o.selected;
  $('yrsTxt').innerHTML=YEARS.slice().reverse().map(y=>`<span style="white-space:nowrap">${y-1}–${String(y).slice(2)}</span>`).join(' and ').replace(/ and (?=.* and )/g,', ')}
-const ids=['yrS','resS','inc','unit','hpw','fte','dpw','cyc','oth','otm','otw','bon','tft','hlp','ded','std','sg','ss','pc','cf','pbt','pba','nl','nlc','nlr','nle','phi','sp','spi','kids','mex','sap','iint','idiv','ifr','irent','ioth','j2','wact','rfba','rfbx'];
+const ids=['yrS','resS','inc','unit','hpw','fte','dpw','cyc','oth','otm','otw','bon','tft','hlp','ded','std','sg','ss','pc','cf','pbt','pba','nl','nlc','nlr','nle','phi','sp','spi','kids','mex','sap','iint','idiv','ifr','irent','ioth','j2','wact','rfba','rfbx','rise','riseU','rised'];
 function calc(){
  const yr=$('yrS').value,res=$('resS').value,R=res==='r',br=R?B['r'+yr]:B[res];
  const cyc=+$('cyc').value,unit=$('unit').value,hpw=val('hpw')||38,fte=Math.min(val('fte'),100)/100,dpw=Math.min(val('dpw'),7)||5;
@@ -411,6 +413,9 @@ function calc(){
  const oteBase=sal+bon;
  let sg=Math.min(oteBase,MCB[yr])*rate;
  if(st.pk==='in'){sg=Math.min(sg,amt*rate/(1+rate));sal=amt-sg}
+ // income rise from a start date, pro-rated by day within the income year
+ const salBase=sal,RS=riseInfo(salBase,yr);
+ if(RS.extra){sal+=RS.extra;sg=Math.min(sal+bon,MCB[yr])*rate}
  const gross=sal+ot+bon;
  // packaging
  const pbt=$('pbt').value;$('pbibox').hidden=pbt==='none';
@@ -476,7 +481,7 @@ function calc(){
  const C=2*Math.PI*48;let accu=0;
  $('donut').innerHTML=`<circle cx="60" cy="60" r="48" stroke="#ffffff18" stroke-dasharray="${C} 0"></circle>`+segs.map((x,i)=>{const len=p(x[1])/100*C,o=-accu;accu+=len;return `<circle data-i="${i}" cx="60" cy="60" r="48" stroke="var(${x[2]})" stroke-dasharray="${Math.max(0,len-1.5)} ${C}" stroke-dashoffset="${o}"></circle>`}).join('');
  $('lg').innerHTML=segs.map((x,i)=>`<li data-i="${i}"><i style="background:var(${x[2]})"></i>${x[0]}<b>${money(x[1])}</b><small>${p(x[1]).toFixed(0)}%</small></li>`).join('');
- const rows=[['Salary (excl. super)'+(scale<1?`<small>${Math.round(fte*100)}% of full-time</small>`:''),sal]];
+ const rows=[['Salary (excl. super)'+(scale<1?`<small>${Math.round(fte*100)}% of full-time</small>`:'')+(RS.extra?`<small>Includes ${money(RS.extra)} of your rise, from ${RS.dateTxt}</small>`:''),sal]];
  if(ot)rows.push(['Overtime',ot]);if(bon)rows.push(['Bonus',bon]);
  if(j2)rows.push(['Second job',j2]);
  for(const[l,v]of[['Interest',iint],['Dividends',idiv],['Franking credits (added to income)',ifr],[irent<0?'Rental loss':'Net rental income',irent],['Other income',ioth]])if(v)rows.push([l,v]);
@@ -554,7 +559,7 @@ function calc(){
  $('s_med').textContent=[on('phi')?'Hospital cover':'No hospital cover',mex!=='none'?mex+' exemption':'',SAP?'Seniors offset':''].filter(Boolean).join(' · ');
  $('s_oi').textContent=inv?money(inv):'';$('s_j2').textContent=[j2?money(j2):'',wact?'withheld entered':''].filter(Boolean).join(' · ');
  $('psum').innerHTML='<div class="lab">Your inputs</div><table>'+[['Income year',$('yrS').selectedOptions[0].text],['Residency',$('resS').selectedOptions[0].text],['Income',money(a)+' '+$('unit').selectedOptions[0].text+(scale<1?' at '+Math.round(fte*100)+'% of full time':'')],['Paid',$('cyc').selectedOptions[0].text],['Study loan',HL?'Yes':'No'],['Private hospital cover',on('phi')?'Yes':'No'],['Employer super',(rate*100).toFixed(2).replace(/\.?0+$/,'')+'%'+(ss?', salary sacrifice '+money(ss):'')]].map(([k,v])=>`<tr><td>${k}</td><td>${esc2(v)}</td></tr>`).join('')+'</table><p class="hint">Printed '+new Date().toLocaleString('en-AU')+' from '+esc2(location.href.split('#')[0])+'. For study and education only.</p>';
- last={sal,ot,bon,gross,ti,base,off,tax,med,sur,hl,all,net,sg,cc,fundTax,d293,sn,wh,yr,res,listo,br,R,HL,rpi,medNote,dedUsed,useStd,cash,pc,ss,pbi,nlPre,ecm,excess,exOff,mr,mlsInc,mrate,j2,inv,iint,idiv,ifr,irent,ioth,sapto,mex,owe,whSrc,mlo,hasOther,sg2,rfb,d293tot:d293inc+ccIn};
+ last={sal,ot,bon,gross,ti,base,off,tax,med,sur,hl,all,net,sg,cc,fundTax,d293,sn,wh,yr,res,listo,br,R,HL,rpi,medNote,dedUsed,useStd,cash,pc,ss,pbi,nlPre,ecm,excess,exOff,mr,mlsInc,mrate,j2,inv,iint,idiv,ifr,irent,ioth,sapto,mex,owe,whSrc,mlo,hasOther,sg2,rfb,d293tot:d293inc+ccIn,salBase,RS};
  if(!SIM)validate({gross,ss,hpwRaw:val('hpw'),fteRaw:val('fte'),ded,j2,wact,inv,kidsRaw:val('kids'),dpwRaw:val('dpw')});
  if(!SIM){try{localStorage.setItem('austax',code())}catch(e){}schedX()}
 }
@@ -663,10 +668,21 @@ function renderBk(){const L=last,br=L.br,ti=L.ti,top=Math.max(220000,Math.ceil(t
  const m=marg(ti,br),left=Math.min(ti,top)/top*100;
  $('bk').innerHTML=`<div class="mk" style="left:${Math.max(4,Math.min(96,left))}%"><b>You: ${money(ti)}</b><i></i></div><div class="bar">${h}</div><div class="ax"><span>$0</span><span>${money(top/2)}</span><span>${money(top)}+</span></div>`;
  $('bkn').textContent=ti>0?`Each extra dollar you earn is taxed at ${pc2(m)}${L.R&&ti>L.mlo?' plus Medicare':''}${L.HL&&L.rpi>HELP[L.yr][0]?' plus the study loan rate':''}, but your average income tax rate is ${pc2(L.tax/Math.max(ti,1))}, because lower slices of income are taxed at lower rates.`:'No taxable income.'}
-function renderRise(){const L=last;let r=val('rise');if($('riseU').value==='p')r=L.sal*r/100;
- if(!(r>0)||!(L.sal>0)){$('rz').innerHTML='<p class="hint">Enter a rise above zero.</p>';return}
- const [a,b]=simRun(run=>[run(L.sal),run(L.sal+r)]),d=b.net-a.net,ds=b.sn-a.sn;
- $('rz').innerHTML=`<div><b>${money(d)}</b><span>more take-home a year</span></div><div><b>${money(d/26)}</b><span>more a fortnight</span></div><div><b>${pc2(d/r)}</b><span>of the ${money(r)} rise you keep</span></div>`+(ds>0.5?`<div style="grid-column:1/-1"><span>Plus ${money(ds)} more a year into super, after contributions tax.</span></div>`:'')}
+function riseInfo(base,yr){const o={extra:0,amt:0,frac:0,state:'none',dateTxt:''};if(SIM)return o;
+ let r=val('rise');if(!(r>0))return o;o.amt=$('riseU').value==='p'?base*r/100:r;o.state='nodate';
+ const dv=$('rised').value;if(!dv)return o;
+ const [Y,M,D]=dv.split('-').map(Number),d=Date.UTC(Y,M-1,D),st=Date.UTC(yr-1,6,1),en=Date.UTC(yr,5,30),tot=(en-st)/864e5+1;
+ o.dateTxt=new Date(d).toLocaleDateString('en-AU',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+ if(d>en){o.state='after';return o}
+ o.days=d<=st?tot:(en-d)/864e5+1;o.tot=tot;o.frac=o.days/tot;o.extra=o.amt*o.frac;o.state=d<=st?'whole':'part';return o}
+function renderRise(){const L=last,R=L.RS||{state:'none'},fy=`${L.yr-1}–${String(L.yr).slice(2)}`;
+ if(R.state==='none'){$('rz').innerHTML='';$('rzn').textContent='Enter a rise to see how much more you keep. Add a start date to include it in this year\'s figures.';return}
+ const base=L.salBase,[a,b,c]=simRun(run=>[run(base),run(base+R.amt),run(base+R.extra)]),full=b.net-a.net,thisYr=c.net-a.net,ds=b.sn-a.sn;
+ let h=`<div><b>${money(full)}</b><span>more take-home a full year</span></div><div><b>${money(full/26)}</b><span>more a fortnight</span></div><div><b>${pc2(full/Math.max(R.amt,1))}</b><span>of the ${money(R.amt)} rise you keep</span></div>`;
+ if(R.state==='part'||R.state==='whole')h+=`<div style="grid-column:1/-1"><b>${money(thisYr)}</b><span>more take-home in ${fy}, for ${Math.round(R.days)} of ${R.tot} days</span></div>`;
+ if(ds>0.5)h+=`<div style="grid-column:1/-1"><span>Plus ${money(ds)} more a full year into super, after contributions tax.</span></div>`;
+ $('rz').innerHTML=h;
+ $('rzn').textContent=R.state==='nodate'?'Not included in the figures above. Add the start date to include it.':R.state==='after'?`${R.dateTxt} is after the end of ${fy}, so it's not included. Choose the next income year to include it.`:`Included in all ${fy} figures above (tax, HELP, super, Division 293, refund): ${money(R.extra)} from ${R.dateTxt}.`}
 function renderWork(){const L=last,li=(t,b)=>`<li><div><h4>${t}</h4>${b}</div></li>`,P=t=>`<p>${t}</p>`,C=t=>`<code>${t}</code>`;let h='';
  const g=[['Salary',L.sal],['Overtime',L.ot],['Bonus',L.bon],['Second job',L.j2]].filter(x=>x[1]>0.5);
  h+=li('Gross pay',P(g.map(x=>`${x[0]} ${C(money(x[1]))}`).join(' + ')+` = ${C(money(L.gross+L.j2))}`));
@@ -692,7 +708,7 @@ function doRev(){const want=val('want')*num($('wantU').value);if(!(want>0)){$('r
  const res=simRun(run=>{let lo=0,hi=400000;while(run(hi).net<want&&hi<1e7)hi*=2;for(let k=0;k<40&&hi-lo>1;k++){const m=(lo+hi)/2;if(run(m).net<want)lo=m;else hi=m}return run(Math.ceil(hi))});
  $('rvout').innerHTML=`You'd need a salary of about <b>${money(Math.ceil(res.sal))}</b> a year (excluding super). That's ${money(res.sal/26)} a fortnight before tax, leaving ${money(res.net/26)} a fortnight after tax.`}
 $('rvgo').addEventListener('click',doRev);$('want').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doRev()}});
-$('rise').addEventListener('input',()=>{clearTimeout(xT);xT=setTimeout(renderRise,200)});$('riseU').addEventListener('change',renderRise);
+
 $('dTab').addEventListener('toggle',()=>{if($('dTab').open)renderTab()});
 const FAQ=[
  ['What is the difference between my marginal and average tax rate?',`Your marginal rate is the rate on your next dollar of income, such as 30% for a resident earning between $45,001 and $135,000. Your average (effective) rate is your total tax divided by your income. It's always lower, because the first slices of income are taxed at lower rates or not at all. The bracket bar above shows both for your figures.`],
