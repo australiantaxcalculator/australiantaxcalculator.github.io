@@ -34,7 +34,7 @@ h1{font-weight:300;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6p
 .pop dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 10px}.pop dt{color:var(--mut)}.pop dd{margin:0;font-weight:500}
 .pop a{color:var(--acc);font-weight:500}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--dev);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:min(560px,92vw);box-shadow:0 14px 30px -12px #0008}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .pv{position:fixed;inset:0;background:#06181699;backdrop-filter:blur(3px);z-index:50;display:grid;place-items:center;padding:16px}
 .pv .ph{position:relative;width:410px;height:min(840px,92vh);background:#111;border-radius:44px;padding:12px;box-shadow:0 30px 60px -20px #000c}
 .pv iframe{width:100%;height:100%;border:0;border-radius:34px;background:var(--bg)}
@@ -47,8 +47,10 @@ h1{font-weight:300;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6p
 <p class="sub"><b>For study and education only.</b> Take-home pay, PAYG withheld and expected refund, HELP, Medicare, salary packaging, super caps and Division 293, using ATO rates for <span style="white-space:nowrap">2025–26</span> and <span style="white-space:nowrap">2026–27</span>.</p>
 <button type="button" class="badge" id="badge" aria-expanded="false" aria-controls="pop"><span class="ck">✓</span><span id="badget">Rates checked against the ATO</span></button>
 <div class="pop" id="pop" hidden></div>
+<p class="rest" id="rest" hidden></p>
 </div>
 <div class="tools">
+<button type="button" class="ib" id="rst" title="Reset all inputs" aria-label="Reset all inputs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
 <button type="button" class="ib" id="prt" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg></button>
 <button type="button" class="ib" id="dlb" title="Download" aria-label="Download" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg></button>
 <button type="button" class="ib" id="pvb" title="Phone preview" aria-label="Phone preview" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
@@ -59,6 +61,8 @@ h1{font-weight:300;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6p
 <button role="menuitem" data-a="lnk">Copy share link<small>with your inputs</small></button>
 </div></div></header>
 <div class="toast" id="msg" role="status" aria-live="polite"></div>
+<div class="tipbox" id="tipbox" role="tooltip" hidden></div>
+<div class="mbar" id="mbar"><div><span id="mbl">Take-home</span><b id="mbn">$0</b><small id="mbf"></small></div><button type="button" id="mbgo">See results</button></div>
 <style>
 .in{display:grid;gap:12px}
 .grp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
@@ -84,14 +88,16 @@ input[type=range]{width:100%;min-height:28px;padding:0;border:0;background:none;
 </style>
 <div class="grid">
 <form class="in" id="f" onsubmit="return false">
-  <div class="grp">
+  <div class="vw" id="vw" role="status" hidden></div>
+  <div class="grp" id="gMain">
+    <button type="button" class="rsec top">Reset section</button>
     <div class="two">
       <div><label for="yrS">Income year</label><select id="yrS"><option value="2027">2026–27</option><option value="2026">2025–26</option></select></div>
       <div><label for="resS">Residency</label><select id="resS"><option value="r">Resident</option><option value="f">Foreign resident</option><option value="w">Working holiday maker</option></select></div>
     </div>
     <div>
       <label for="inc">Pay</label>
-      <div class="row"><input id="inc" inputmode="decimal" value="50000" autocomplete="off">
+      <div class="row"><input id="inc" class="m" inputmode="decimal" value="50000" autocomplete="off">
       <select id="unit"><option value="year">per year</option><option value="month">per month</option><option value="fortnight">per fortnight</option><option value="week">per week</option><option value="day">per day</option><option value="hour">per hour</option></select></div>
       <input type="range" id="sl" min="0" max="400000" step="1000" value="50000" aria-label="Annual pay slider">
     </div>
@@ -100,57 +106,71 @@ input[type=range]{width:100%;min-height:28px;padding:0;border:0;background:none;
       <div><label for="fte">Hours worked (% of full time)</label><input id="fte" inputmode="decimal" value="100"></div>
     </div>
     <div class="two" id="dayrow" hidden><div><label for="dpw">Days worked / week</label><input id="dpw" inputmode="decimal" value="5"></div></div>
-    <div><label>This pay is</label><div class="seg" id="pk"><button type="button" data-v="ex" aria-pressed="true">Excluding super</button><button type="button" data-v="in" aria-pressed="false">Package incl. super</button></div></div>
+    <div><label>This pay is <button type="button" class="tip" aria-label="Explain" data-t="Choose Package incl. super if your job offer quotes a total that already includes your employer&#39;s super.">?</button></label><div class="seg" id="pk"><button type="button" data-v="ex" aria-pressed="true">Excluding super</button><button type="button" data-v="in" aria-pressed="false">Package incl. super</button></div></div>
     <div><label for="cyc">Paid</label><select id="cyc"><option value="26">Fortnightly</option><option value="52">Weekly</option><option value="12">Monthly</option></select></div>
   </div>
 
-  <details class="grp"><summary>Overtime &amp; bonus <small id="s_ot"></small></summary><div class="body">
+  <details class="grp"><summary>Overtime &amp; bonus <small id="s_ot"></small></summary><div class="body"><button type="button" class="rsec">Reset section</button>
     <div class="two"><div><label for="oth">Overtime hours / week</label><input id="oth" inputmode="decimal" value="0"></div>
     <div><label for="otm">Overtime rate</label><select id="otm"><option value="1">Normal time</option><option value="1.5" selected>Time and a half</option><option value="2">Double time</option><option value="2.5">Double time and a half</option></select></div></div>
     <div><label for="otw">Weeks with overtime per year</label><input id="otw" inputmode="decimal" value="48"></div>
-    <div><label for="bon">Bonus (per year, before tax)</label><input id="bon" inputmode="decimal" value="0"><p class="hint">Super is paid on bonuses for ordinary hours, not on overtime.</p></div>
+    <div><label for="bon">Bonus (per year, before tax)</label><input id="bon" class="m" inputmode="decimal" value="0"><p class="hint">Super is paid on bonuses for ordinary hours, not on overtime.</p></div>
   </div></details>
 
-  <details class="grp"><summary>Tax settings &amp; deductions <small id="s_tax"></small></summary><div class="body">
-    <label class="chk"><input type="checkbox" id="tft" checked> I claim the tax-free threshold from this employer</label>
-    <label class="chk"><input type="checkbox" id="hlp"> I have a HELP, VSL, SSL, TSL or SFSS study loan</label>
-    <div><label for="ded">Work and other deductions (per year)</label><input id="ded" inputmode="decimal" value="0"></div>
+  <details class="grp"><summary>Tax settings &amp; deductions <small id="s_tax"></small></summary><div class="body"><button type="button" class="rsec">Reset section</button>
+    <label class="chk"><input type="checkbox" id="tft" checked> I claim the tax-free threshold from this employer <button type="button" class="tip" aria-label="Explain" data-t="Residents pay no tax on the first $18,200. Claim it from one employer only, otherwise too little tax is withheld.">?</button></label>
+    <label class="chk"><input type="checkbox" id="hlp"> I have a HELP, VSL, SSL, TSL or SFSS study loan <button type="button" class="tip" aria-label="Explain" data-t="Study loans are repaid through the tax system once your repayment income is above the minimum threshold.">?</button></label>
+    <div><label for="ded">Work and other deductions (per year)</label><input id="ded" class="m" inputmode="decimal" value="0"></div>
     <label class="chk"><input type="checkbox" id="std"> Apply the optional $1,000 standard deduction for work expenses, if higher than my actual deductions (2026–27 onwards, residents)</label>
     <p class="hint" style="margin-top:-6px">You can claim either this standard amount without receipts, or your actual work expenses with records, not both.</p>
   </div></details>
 
-  <details class="grp"><summary>Super <small id="s_sup"></small></summary><div class="body">
-    <div><label for="sg">Employer super rate (%)</label><input id="sg" inputmode="decimal" value="12"><p class="hint">Super guarantee minimum is 12%, capped at the maximum contribution base.</p></div>
-    <div><label for="ss">Salary sacrifice to super (per year)</label><input id="ss" inputmode="decimal" value="0"></div>
-    <div><label for="pc">Personal contributions you'll claim as a deduction (per year)</label><input id="pc" inputmode="decimal" value="0"></div>
-    <label class="chk"><input type="checkbox" id="cf"> Use unused cap from the past 5 years (total super balance under $500,000 on 30 June last year)</label>
+  <details class="grp"><summary>Super <small id="s_sup"></small></summary><div class="body"><button type="button" class="rsec">Reset section</button>
+    <div><label for="sg">Employer super rate (%) <button type="button" class="tip" aria-label="Explain" data-t="Super guarantee: what your employer must pay into your super fund, on top of your pay.">?</button></label><input id="sg" inputmode="decimal" value="12"><p class="hint">Super guarantee minimum is 12%, capped at the maximum contribution base.</p></div>
+    <div><label for="ss">Salary sacrifice to super (per year) <button type="button" class="tip" aria-label="Explain" data-t="Pay you ask your employer to put into super before tax. It&#39;s taxed at 15% in the fund instead of your marginal rate.">?</button></label><input id="ss" class="m" inputmode="decimal" value="0"></div>
+    <div><label for="pc">Personal contributions you'll claim as a deduction (per year) <button type="button" class="tip" aria-label="Explain" data-t="After-tax money you put into super and tell your fund you&#39;ll claim as a tax deduction. It counts towards the concessional cap.">?</button></label><input id="pc" class="m" inputmode="decimal" value="0"></div>
+    <label class="chk"><input type="checkbox" id="cf"> Use unused cap from the past 5 years (total super balance under $500,000 on 30 June last year) <button type="button" class="tip" aria-label="Explain" data-t="Concessional contributions are before-tax super contributions: employer, salary sacrifice and deducted personal contributions. Unused cap from up to 5 earlier years can be used if your balance was under $500,000.">?</button></label>
     <div id="cfbox" hidden>
       <p class="hint" style="margin:0 0 10px">Enter the concessional contributions made each year. Unused cap is used oldest first; blank years count as fully used.</p>
       <div id="cfrows" style="display:grid;gap:10px"></div>
     </div>
   </div></details>
 
-  <details class="grp"><summary>Salary packaging &amp; novated lease <small id="s_pkg"></small></summary><div class="body">
-    <div><label for="pbt">Employer type</label><select id="pbt"><option value="none">Standard employer</option><option value="pbi">Charity / public benevolent institution</option><option value="hos">Public hospital</option></select></div>
-    <div id="pbibox" hidden><label for="pba">Amount packaged (per year, before tax)</label><input id="pba" inputmode="decimal" value="0"><p class="hint" id="pbh"></p></div>
-    <label class="chk"><input type="checkbox" id="nl"> I have a novated car lease</label>
+  <details class="grp"><summary>Salary packaging &amp; novated lease <small id="s_pkg"></small></summary><div class="body"><button type="button" class="rsec">Reset section</button>
+    <div><label for="pbt">Employer type <button type="button" class="tip" aria-label="Explain" data-t="Packaged amounts aren&#39;t taxed, but they&#39;re counted, grossed up, as reportable fringe benefits for HELP, the Medicare levy surcharge and Division 293.">?</button></label><select id="pbt"><option value="none">Standard employer</option><option value="pbi">Charity / public benevolent institution</option><option value="hos">Public hospital</option></select></div>
+    <div id="pbibox" hidden><label for="pba">Amount packaged (per year, before tax)</label><input id="pba" class="m" inputmode="decimal" value="0"><p class="hint" id="pbh"></p></div>
+    <label class="chk"><input type="checkbox" id="nl"> I have a novated car lease <button type="button" class="tip" aria-label="Explain" data-t="Your employer pays your car lease and running costs from your pay, mostly before tax.">?</button></label>
     <div id="nlbox" hidden style="display:grid;gap:14px">
-      <div class="two"><div><label for="nlc">Car price (incl. GST)</label><input id="nlc" inputmode="decimal" value="50000"></div>
-      <div><label for="nlr">Lease + running costs / year</label><input id="nlr" inputmode="decimal" value="15000"></div></div>
+      <div class="two"><div><label for="nlc">Car price (incl. GST)</label><input id="nlc" class="m" inputmode="decimal" value="50000"></div>
+      <div><label for="nlr">Lease + running costs / year</label><input id="nlr" class="m" inputmode="decimal" value="15000"></div></div>
       <label class="chk"><input type="checkbox" id="nle"> Zero or low emissions car (FBT exempt)</label>
       <p class="hint" style="margin:0">Petrol cars use the employee contribution method: 20% of the car price is paid after tax so no FBT applies. Electric cars are paid fully before tax but count as reportable fringe benefits.</p>
     </div>
   </div></details>
 
-  <details class="grp"><summary>Medicare &amp; family <small id="s_med"></small></summary><div class="body">
-    <label class="chk"><input type="checkbox" id="phi" checked> I (and my family) have private hospital cover</label>
+  <details class="grp"><summary>Medicare &amp; family <small id="s_med"></small></summary><div class="body"><button type="button" class="rsec">Reset section</button>
+    <label class="chk"><input type="checkbox" id="phi" checked> I (and my family) have private hospital cover <button type="button" class="tip" aria-label="Explain" data-t="Without it, people above the income threshold pay the Medicare levy surcharge of 1% to 1.5%.">?</button></label>
     <label class="chk"><input type="checkbox" id="sp"> I have a spouse or dependent children</label>
     <div id="spbox" hidden class="two">
-      <div><label for="spi">Spouse's taxable income</label><input id="spi" inputmode="decimal" value="0"></div>
+      <div><label for="spi">Spouse's taxable income</label><input id="spi" class="m" inputmode="decimal" value="0"></div>
       <div><label for="kids">Dependent children</label><input id="kids" inputmode="numeric" value="0"></div>
     </div>
+    <div><label for="mex">Medicare levy exemption <button type="button" class="tip" aria-label="Explain" data-t="For example blind pensioners, or people entitled to full free medical treatment under Defence Force arrangements or a Veterans&#39; Affairs Gold Card. A half exemption applies when you have dependants who aren&#39;t exempt.">?</button></label><select id="mex"><option value="none">No exemption</option><option value="half">Half exemption</option><option value="full">Full exemption</option></select></div>
+    <label class="chk"><input type="checkbox" id="sap"> I'm eligible for the seniors and pensioners tax offset <button type="button" class="tip" aria-label="Explain" data-t="For people eligible for an Australian Government pension or allowance, such as the Age Pension, who meet the income limits. Single rates are used here.">?</button></label>
   </div></details>
 
+  <details class="grp"><summary>Other income <small id="s_oi"></small></summary><div class="body"><button type="button" class="rsec">Reset section</button>
+    <div class="two"><div><label for="iint">Interest (per year)</label><input id="iint" class="m" inputmode="decimal" value="0"></div>
+    <div><label for="idiv">Dividends received</label><input id="idiv" class="m" inputmode="decimal" value="0"></div></div>
+    <div class="two"><div><label for="ifr">Franking credits <button type="button" class="tip" aria-label="Explain" data-t="Tax the company already paid on your dividends. It&#39;s added to your income and then credited back; any excess is refunded.">?</button></label><input id="ifr" class="m" inputmode="decimal" value="0"></div>
+    <div><label for="irent">Net rental income <button type="button" class="tip" aria-label="Explain" data-t="Rent received minus deductible expenses. Enter a loss as a negative number, such as -5000.">?</button></label><input id="irent" class="m neg" inputmode="decimal" value="0"></div></div>
+    <div><label for="ioth">Other income or net capital gain</label><input id="ioth" class="m neg" inputmode="decimal" value="0"><p class="hint">Use the capital gain after any discount. No tax is withheld from these amounts.</p></div>
+  </div></details>
+
+  <details class="grp"><summary>Second job &amp; tax withheld <small id="s_j2"></small></summary><div class="body"><button type="button" class="rsec">Reset section</button>
+    <div><label for="j2">Second job pay (per year, before tax) <button type="button" class="tip" aria-label="Explain" data-t="A second employer normally withholds tax without the tax-free threshold, so more is taken from each pay.">?</button></label><input id="j2" class="m" inputmode="decimal" value="0"><p class="hint">Paid at the same frequency as your main job. Your employer pays super on it too.</p></div>
+    <div><label for="wact">Tax actually withheld this year (optional) <button type="button" class="tip" aria-label="Explain" data-t="Find it in your income statement in myGov (ATO online services), or add up your payslips. Leave it at 0 to use the estimate.">?</button></label><input id="wact" class="m" inputmode="decimal" value="0"><p class="hint">If you enter this, the refund uses it instead of the estimate.</p></div>
+  </div></details>
 </form>
 
 <style>
@@ -182,7 +202,7 @@ td small{display:block;color:#a9c3d8;font-size:12px}
 <div class="res">
   <section class="card psum" id="psum"></section>
   <section class="out" aria-live="polite">
-    <div class="lab">Take-home pay per year</div>
+    <div class="lab" id="netl">Take-home pay per year</div>
     <div class="big" id="net">$0</div>
     <div class="lab" id="eff"></div>
     <div class="per" id="per"></div>
@@ -201,7 +221,7 @@ td small{display:block;color:#a9c3d8;font-size:12px}
     <div class="rz" id="rz"></div>
   </section>
   <section class="card" aria-live="polite">
-    <div class="lab">Expected tax return</div>
+    <div class="lab" id="rfl">Expected tax refund</div>
     <div class="big" id="rf">$0</div>
     <table id="rtb"></table>
     <p class="hint" id="rfn"></p>
@@ -232,7 +252,7 @@ td small{display:block;color:#a9c3d8;font-size:12px}
   <h2>Learn how it works</h2>
   <details id="dWork"><summary>Step-by-step working <small>the maths for your figures</small></summary><div class="bd"><ol class="wk" id="work"></ol></div></details>
   <details id="dRev"><summary>Reverse calculator <small>salary needed for a take-home amount</small></summary><div class="bd">
-    <div class="rv"><div><label for="want">Take-home pay I want</label><input id="want" inputmode="decimal" value="60000"></div>
+    <div class="rv"><div><label for="want">Take-home pay I want</label><input id="want" class="m" inputmode="decimal" value="60000"></div>
     <div><label for="wantU">Per</label><select id="wantU"><option value="1">year</option><option value="12">month</option><option value="26">fortnight</option><option value="52">week</option></select></div>
     <button type="button" id="rvgo">Find salary</button></div>
     <p class="rvout" id="rvout" aria-live="polite"></p>
@@ -247,6 +267,24 @@ td small{display:block;color:#a9c3d8;font-size:12px}
 </section>
 
 <style>
+.rsec{all:unset;cursor:pointer;justify-self:end;font-size:13px;color:var(--acc);padding:6px 2px;border-radius:6px}
+.rsec:hover{text-decoration:underline}.rsec:focus-visible{outline:3px solid var(--sky)}
+.rsec.top{margin:-10px 0 -12px}
+.vw{background:light-dark(#fff4e0,#3a2e12);border:1px solid light-dark(#f0c674,#7a5d1d);border-radius:14px;padding:12px 16px;font-size:14px}
+.vw ul{margin:4px 0 0;padding-left:18px}.vw b{font-weight:600}
+.rest{font-size:13px;color:var(--mut);margin:10px 0 0}.rest button{all:unset;cursor:pointer;color:var(--acc);font-weight:500;margin-left:6px;text-decoration:underline}
+.tip{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--mut);vertical-align:1px;margin-left:4px;flex:none}
+.tip:hover,.tip[aria-expanded=true]{background:var(--dev);color:#fff;border-color:var(--dev)}.tip:focus-visible{outline:3px solid var(--sky)}
+.tipbox{position:fixed;z-index:60;max-width:300px;background:var(--dev);color:#fff;font-size:14px;line-height:1.45;padding:10px 13px;border-radius:10px;box-shadow:0 14px 30px -12px #0009}
+.mw{position:relative;display:block}.mw::before{content:"$";position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}.mw input{padding-left:26px}
+.toast button{all:unset;cursor:pointer;margin-left:14px;font-weight:700;color:var(--sky);text-decoration:underline}
+.mbar{display:none}
+@media(max-width:820px){.mbar{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:30;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(155deg,var(--dev),var(--dev2));color:#fff;border-radius:16px;padding:10px 12px 10px 16px;box-shadow:0 14px 30px -10px #0009;transition:transform .25s,opacity .25s}
+ .mbar.off{transform:translateY(130%);opacity:0;pointer-events:none}.mbar span{font-size:12px;color:var(--sky);display:block}.mbar b{font-size:22px;font-weight:500;margin-right:8px}.mbar small{font-size:13px;color:#cfe3dc}
+ .mbar button{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--sky);color:#10302c;font:600 14px "Hanken Grotesk",sans-serif;cursor:pointer}
+ body{padding-bottom:84px}.toast{bottom:92px}}
+@media print{.mbar,.rsec,.tip,.vw,.rest{display:none!important}}
+
 .bk{position:relative;margin:30px 0 8px}
 .bk .bar{display:flex;height:30px;border-radius:9px;overflow:hidden}
 .bk .bar span{display:grid;place-items:center;font-size:12px;font-weight:500;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}
@@ -289,10 +327,11 @@ td small{display:block;color:#a9c3d8;font-size:12px}
 <style>.notes{font-size:14px;color:var(--mut);margin-top:24px;max-width:800px}.notes a{color:inherit}.notes p{margin:0 0 10px}</style>
 <div class="notes">
 <p><b>Income tax.</b> Residents 2026–27: nil to $18,200, 15% to $45,000 (16% in 2025–26), 30% to $135,000, 37% to $190,000, 45% above. Foreign residents: 30% from the first dollar, no Medicare levy. Working holiday makers: 15% to $45,000, then the resident rates, no Medicare levy. Residents get the low income tax offset (up to $700) and, from 2026–27, can choose a standard deduction of up to $1,000 for work expenses instead of actual expenses (off by default; tick it under Tax settings).</p>
-<p><b>Medicare.</b> 2% levy, reduced for singles with taxable income between $28,011 and $35,013, or by family income from $47,238 plus $4,338 per child. Surcharge of 1–1.5% without hospital cover above $105,000 single or $210,000 family (plus $1,500 per child after the first) in 2026–27.</p>
+<p><b>Medicare.</b> 2% levy, reduced for singles with taxable income between $28,011 and $35,013 ($44,268 to $55,335 with the seniors offset), or by family income from $47,238 plus $4,338 per child. These are the 2025–26 thresholds; 2026–27 thresholds aren't published yet, so the same figures are used. Full or half exemption can be selected. Surcharge of 1–1.5% without hospital cover above $105,000 single or $210,000 family (plus $1,500 per child after the first) in 2026–27.</p>
 <p><b>HELP.</b> From 2025–26, repayments are 15% of income above the minimum ($69,528 in 2026–27; $67,000 in 2025–26), 17% in the next band, and 10% of all income from $186,051 ($179,286 in 2025–26). Repayment income includes salary-sacrificed super and reportable fringe benefits.</p>
-<p><b>Withholding and refund.</b> PAYG withheld uses the ATO Schedule 1 formulas for payments from 1 July 2026 (scale 2 or 1, scale 3 for foreign residents) plus the study loan component, and Schedule 5 marginal method for bonuses. The refund compares that with your assessed tax. Results can differ from your payslip by a few dollars because of rounding. Withholding coefficients for 2025–26 aren't loaded, so the refund is shown for 2026–27 only.</p>
+<p><b>Withholding and refund.</b> PAYG withheld uses the ATO Schedule 1 formulas for payments from 1 July 2026 (scale 2 or 1, scale 3 for foreign residents) plus the study loan component, and Schedule 5 marginal method for bonuses. The refund compares that with your assessed tax. Results can differ from your payslip by a few dollars because of rounding. 2025–26 uses the formulas that applied from 24 September 2025. A second job is assumed to withhold without the tax-free threshold. If you enter the tax actually withheld, the refund uses that instead.</p>
 <p><b>Super.</b> 12% super guarantee up to the maximum contribution base ($270,830 in 2026–27). Concessional cap $32,500 (2026–27) or $30,000; carry-forward of unused cap for 5 years if your balance is under $500,000. Division 293 adds 15% where income, fringe benefits and concessional contributions exceed $250,000. If your adjusted taxable income is $37,000 or less, the low income super tax offset refunds the 15% contributions tax to your fund, up to $500 (not for temporary visa holders).</p>
+<p><b>Other income and offsets.</b> Interest, dividends, franking credits, rental and other income are added to taxable income; franking credits are then credited back and any excess refunded. A rental loss reduces taxable income but is added back for HELP, the surcharge and Division 293. The seniors and pensioners tax offset uses single rates (up to $2,230, reducing by 12.5c per dollar above the shading-out threshold).</p>
 <p><b>Packaging.</b> Charity and public hospital caps ($15,900 and $9,010 a year before tax) and the 1.8868 gross-up for reportable fringe benefits are general guides; your employer's packaging provider sets the exact figures. Meal entertainment and venue hire aren't modelled.</p>
 <p><b>For study and education purposes only.</b> This is a personal, non-commercial learning project, not affiliated with or endorsed by the Australian Taxation Office, and not financial or tax advice. Always check figures at <a href="https://www.ato.gov.au/tax-rates-and-codes">ato.gov.au</a> or with a registered tax agent. Source of all rates: ato.gov.au.</p>
 
@@ -321,16 +360,19 @@ function wk(x,t){const r=coef(x,t);return Math.max(0,r[1]*x-r[2])}
 function help(i,yr){const[t,a,base,b]=HELP[yr];if(i<=t)return 0;if(i<=a)return(i-t)*.15;if(i<=b)return base+(i-a)*.17;return i*.10}
 function fy(y){return(y-1)+'–'+String(y).slice(2)}
 // weekly withholding for weekly-equivalent earnings e
-function wWeek(e,res,tft,hl){const x=Math.floor(e)+.99;let y;
- if(res==='f')y=wk(x,W3);else if(res==='w')y=bt(x*52,B.w)/52;else y=wk(x,tft?W2:W1);
- y=Math.round(y);if(hl)y+=Math.round(wk(x,tft||res==='f'?STSL_T:STSL_N));return y}
-function wPeriod(p,c,res,tft,hl){if(c===52)return wWeek(p,res,tft,hl);if(c===26)return wWeek(p/2,res,tft,hl)*2;
- const we=Math.floor(p*3/13*100+1e-6)/100;return Math.round(wWeek(we,res,tft,hl)*13/3)}
+// o = {yr, res, tft, hl, mex}: income year, residency, tax-free threshold claimed, study loan, Medicare exemption
+function wWeek(e,o){const x=Math.floor(Math.max(0,e))+.99,T=WH[o.yr];let y;
+ if(o.res==='f')y=wk(x,T.s3);else if(o.res==='w')y=bt(x*52,B.w)/52;
+ else if(!o.tft)y=wk(x,T.s1);else y=wk(x,o.mex==='full'?T.s5:o.mex==='half'?T.s6:T.s2);
+ y=Math.round(y);if(o.hl)y+=Math.round(wk(x,o.tft||o.res==='f'?T.lT:T.lN));return y}
+function wPeriod(p,c,o){if(c===52)return wWeek(p,o);if(c===26)return wWeek(p/2,o)*2;
+ const we=Math.floor(p*3/13*100+1e-6)/100;return Math.round(wWeek(we,o)*13/3)}
 
-const ids=['yrS','resS','inc','unit','hpw','fte','dpw','cyc','oth','otm','otw','bon','tft','hlp','ded','std','sg','ss','pc','cf','pbt','pba','nl','nlc','nlr','nle','phi','sp','spi','kids'];
+const ids=['yrS','resS','inc','unit','hpw','fte','dpw','cyc','oth','otm','otw','bon','tft','hlp','ded','std','sg','ss','pc','cf','pbt','pba','nl','nlc','nlr','nle','phi','sp','spi','kids','mex','sap','iint','idiv','ifr','irent','ioth','j2','wact'];
 function calc(){
  const yr=$('yrS').value,res=$('resS').value,R=res==='r',br=R?B['r'+yr]:B[res];
- const cyc=+$('cyc').value,unit=$('unit').value,hpw=val('hpw')||38,fte=Math.min(val('fte'),200)/100,dpw=val('dpw')||5;
+ const cyc=+$('cyc').value,unit=$('unit').value,hpw=val('hpw')||38,fte=Math.min(val('fte'),100)/100,dpw=Math.min(val('dpw'),7)||5;
+ const MLy=ML[yr],mex=R?$('mex').value:'none';
  $('dayrow').hidden=unit!=='day';
  const a=val('inc');
  let full={year:a,month:a*12,fortnight:a*26,week:a*52,day:a*dpw*52,hour:a*hpw*52}[unit];
@@ -355,48 +397,61 @@ function calc(){
  // super
  const ss=Math.min(val('ss'),gross),pc=val('pc'),ded=val('ded');
  const cash=Math.max(0,gross-ss-pbi-nlPre);
- const cc=sg+ss+pc,baseCap=CAP[yr],cfOn=on('cf'),prior=[];
+ const j2=val('j2'),iint=val('iint'),idiv=val('idiv'),ifr=val('ifr'),irent=num($('irent').value),ioth=num($('ioth').value);
+ const inv=iint+idiv+ifr+irent+ioth, invLoss=Math.max(0,-irent), cashOther=iint+idiv+irent+ioth;
+ const sg2=Math.min(j2,MCB[yr])*rate;
+ const cc=sg+sg2+ss+pc,baseCap=CAP[yr],cfOn=on('cf'),prior=[];
  $('cfbox').hidden=!cfOn;
  for(let y=+yr-5;y<+yr;y++){const el=$('cf'+y);const v=el&&el.value.trim()!==''?num(el.value):null;prior.push({y,unused:v===null?0:Math.max(0,CAP[y]-v),filled:v!==null})}
  const unusedTot=cfOn?prior.reduce((s,p)=>s+p.unused,0):0,cfUsed=Math.min(unusedTot,Math.max(0,cc-baseCap));
  const cap=baseCap+unusedTot,excess=Math.max(0,cc-cap),ccIn=cc-excess;
  // taxable income
- const stdAmt=R&&yr==='2027'&&on('std')?Math.min(STD_DED,cash):0,useStd=stdAmt>ded,dedUsed=Math.max(ded,stdAmt);
- const ti=Math.max(0,Math.floor(cash-dedUsed-pc+excess));
+ const stdAmt=R&&yr==='2027'&&on('std')?Math.min(STD_DED,cash+j2):0,useStd=stdAmt>ded,dedUsed=Math.max(ded,stdAmt);
+ const ti=Math.max(0,Math.floor(cash+j2+inv-dedUsed-pc+excess));
  const base=bt(ti,br),exOff=excess*CONTRIB_TAX,off=R?Math.min(lito(ti),base):0;
- const tax=Math.max(0,base-off-exOff);
+ // seniors and pensioners tax offset (single rates)
+ const SAP=R&&on('sap'),rebInc=ti+rfb+ss+pc+invLoss,Sy=SAPTO[yr];
+ const sapFull=SAP&&rebInc<Sy.cut?Math.max(0,Sy.max-Math.max(0,rebInc-Sy.sh)*SAPTO.rate):0, sapto=Math.min(sapFull,Math.max(0,base-off));
+ const tax=Math.max(0,base-off-sapto-exOff);
  // Medicare levy with low-income / family reduction
  const SP=on('sp');$('spbox').hidden=!SP;
  const kids=Math.floor(val('kids')),fti=ti+(SP?val('spi'):0);
  let med=0,medNote='';
+ const mlo=sapFull>0?MLy.slo:MLy.lo, mhi=sapFull>0?MLy.shi:MLy.hi, mfam=sapFull>0?MLy.sfam:MLy.fam;
  if(R){med=ti*MEDICARE_RATE;
-  if(ti<=ML.lo){med=0;medNote='Below the low-income threshold'}
-  else if(ti<=ML.hi){med=Math.min(med,(ti-ML.lo)*.1);medNote='Low-income reduction'}
-  else if(SP){const lo=ML.fam+ML.kid*kids;if(fti>lo&&fti<=lo*1.25){const red=Math.max(0,MEDICARE_RATE*fti-.1*(fti-lo))*ti/fti;med=Math.max(0,med-red);medNote='Family income reduction'}else if(fti<=lo){med=0;medNote='Family income below threshold'}}}
+  if(ti<=mlo){med=0;medNote='Below the low-income threshold'}
+  else if(ti<=mhi){med=Math.min(med,(ti-mlo)*.1);medNote='Low-income reduction'}
+  else if(SP){const lo=mfam+MLy.kid*kids;if(fti>lo&&fti<=lo*1.25){const red=Math.max(0,MEDICARE_RATE*fti-.1*(fti-lo))*ti/fti;med=Math.max(0,med-red);medNote='Family income reduction'}else if(fti<=lo){med=0;medNote='Family income below threshold'}}
+  if(mex==='full'){med=0;medNote='Full exemption'}else if(mex==='half'){med=med/2;medNote=(medNote?medNote+', ':'')+'half exemption'}}
  // surcharge
- const mlsInc=ti+ss+pc+rfb;let mr=0;
- if(R&&!on('phi')){const fam=SP,th=fam?MLS_S[yr]*2+Math.max(0,kids-1)*MLS_KID:MLS_S[yr],tst=fam?mlsInc+val('spi'):mlsInc,k=th/MLS_S[yr];
+ const mlsInc=ti+ss+pc+rfb+invLoss;let mr=0;
+ if(R&&!on('phi')&&mex!=='full'){const fam=SP,th=fam?MLS_S[yr]*2+Math.max(0,kids-1)*MLS_KID:MLS_S[yr],tst=fam?mlsInc+val('spi'):mlsInc,k=th/MLS_S[yr];
   if(tst>th)mr=tst<=MLS_T[yr][0]*k?.01:tst<=MLS_T[yr][1]*k?.0125:.015}
  const sur=mlsInc*mr;
- const HL=on('hlp'),rpi=ti+rfb+ss+pc,hl=HL?help(rpi,yr):0;
- const all=tax+med+sur+hl, net=cash-pc-ecm-all;
+ const HL=on('hlp'),rpi=ti+rfb+ss+pc+invLoss,hl=HL?help(rpi,yr):0;
+ const all=tax+med+sur+hl, owe=all-ifr, net=cash+j2+cashOther-pc-ecm-owe, hasOther=j2>0||inv!==0;
  // withholding
  const per=(cash-bon)/cyc;
- let wh=null,whB=0;
- if(yr==='2027'){const tft=on('tft');const reg=wPeriod(per,cyc,res,tft,HL);wh=reg*cyc;
-  if(bon){const wkReg=(cash-bon)/52;whB=Math.round((wWeek(wkReg+bon/52,res,tft,HL)-wWeek(wkReg,res,tft,HL))*52);wh+=whB}}
+ const wo={yr,res,tft:on('tft'),hl:HL,mex},wo2={yr,res,tft:false,hl:HL,mex:'none'};
+ const pr=wPeriod(per,cyc,wo);let whEst=pr*cyc,whB=0;
+ if(bon){const wkReg=(cash-bon)/52;whB=Math.round((wWeek(wkReg+bon/52,wo)-wWeek(wkReg,wo))*52);whEst+=whB}
+ const pr2=j2?wPeriod(j2/cyc,cyc,wo2):0,wh2=pr2*cyc;whEst+=wh2;
+ const wact=val('wact'),whSrc=wact>0?'actual':'estimate',wh=wact>0?wact:whEst;
  // ---- render main
  countTo($('net'),net);
- const mrate=marg(ti,br)+(R&&ti>ML.hi?MEDICARE_RATE:0)+(HL&&rpi>HELP[yr][0]?(rpi>HELP[yr][3]?.10:rpi>HELP[yr][1]?.17:.15):0);
- $('eff').textContent=gross>0?`Effective rate ${(all/Math.max(gross,1)*100).toFixed(1)}% of gross · marginal ${(mrate*100).toFixed(0)}%`:'';
+ $('netl').textContent=hasOther?'After-tax income per year':'Take-home pay per year';
+ const mrate=marg(ti,br)+(R&&ti>mhi&&mex!=='full'?MEDICARE_RATE*(mex==='half'?.5:1):0)+(HL&&rpi>HELP[yr][0]?(rpi>HELP[yr][3]?.10:rpi>HELP[yr][1]?.17:.15):0);
+ $('eff').textContent=gross+j2+inv>0?`Effective rate ${(owe/Math.max(gross+j2+inv,1)*100).toFixed(1)}% of income · marginal ${(mrate*100).toFixed(0)}%`:'';
  $('per').innerHTML=[['Monthly',12],['Fortnightly',26],['Weekly',52]].map(([l,d])=>`<div class="${d===cyc?'on':''}"><b>${money(net/d)}</b><span>${l}</span></div>`).join('');
- const tot=gross+sg,p=v=>tot>0?Math.max(0,v/tot*100):0;
- const segs=[['Take-home',net+pbi+nlPre+ecm,'--sky'],['Income tax',tax,'--pink'],['Medicare',med+sur,'--gold'],['Study loan',hl,'--vio'],['Super',sg+ss+pc,'--mint']].filter(x=>x[1]>0.5);
+ const tot=Math.max(1,net+pbi+nlPre+ecm+tax+med+sur+hl-ifr+sg+sg2+ss+pc),p=v=>Math.max(0,v/tot*100);
+ const segs=[['Take-home',net+pbi+nlPre+ecm,'--sky'],['Income tax',Math.max(0,tax-ifr),'--pink'],['Medicare',med+sur,'--gold'],['Study loan',hl,'--vio'],['Super',sg+sg2+ss+pc,'--mint']].filter(x=>x[1]>0.5);
  const C=2*Math.PI*48;let accu=0;
  $('donut').innerHTML=`<circle cx="60" cy="60" r="48" stroke="#ffffff18" stroke-dasharray="${C} 0"></circle>`+segs.map((x,i)=>{const len=p(x[1])/100*C,o=-accu;accu+=len;return `<circle data-i="${i}" cx="60" cy="60" r="48" stroke="var(${x[2]})" stroke-dasharray="${Math.max(0,len-1.5)} ${C}" stroke-dashoffset="${o}"></circle>`}).join('');
  $('lg').innerHTML=segs.map((x,i)=>`<li data-i="${i}"><i style="background:var(${x[2]})"></i>${x[0]}<b>${money(x[1])}</b><small>${p(x[1]).toFixed(0)}%</small></li>`).join('');
  const rows=[['Salary (excl. super)'+(scale<1?`<small>${Math.round(fte*100)}% of full-time</small>`:''),sal]];
  if(ot)rows.push(['Overtime',ot]);if(bon)rows.push(['Bonus',bon]);
+ if(j2)rows.push(['Second job',j2]);
+ for(const[l,v]of[['Interest',iint],['Dividends',idiv],['Franking credits (added to income)',ifr],[irent<0?'Rental loss':'Net rental income',irent],['Other income',ioth]])if(v)rows.push([l,v]);
  if(ss)rows.push(['Salary sacrifice to super',-ss]);
  if(pbi)rows.push(['Salary packaged (tax-free)',-pbi]);
  if(nlPre)rows.push(['Novated lease, before tax',-nlPre]);
@@ -405,6 +460,7 @@ function calc(){
  if(excess)rows.push(['Excess concessional contributions',excess]);
  rows.push(['Taxable income',ti],['Tax on taxable income'+(res==='w'?'<small>Working holiday maker rates</small>':res==='f'?'<small>Foreign resident rates</small>':''),base]);
  if(off)rows.push(['Low income tax offset',-off]);
+ if(sapto)rows.push(['Seniors and pensioners tax offset',-sapto]);
  if(exOff)rows.push(['15% offset on excess contributions',-exOff]);
  rows.push(['Income tax',tax]);
  if(R)rows.push(['Medicare levy'+(medNote?`<small>${medNote}</small>`:''),med]);
@@ -412,23 +468,28 @@ function calc(){
  if(HL)rows.push([`Study loan repayment<small>Repayment income ${money(rpi)}</small>`,hl]);
  if(ecm)rows.push(['Novated lease, after tax (employee contribution)',ecm]);
  if(pc)rows.push(['Personal super contributions paid',pc]);
- $('tb').innerHTML=rows.map(([l,v])=>`<tr><td>${l}</td><td>${money(v)}</td></tr>`).join('')+`<tr class="tot"><td>Total tax, Medicare &amp; HELP</td><td>${money(all)}</td></tr>`+(pbi?`<tr><td>Plus packaged benefits you spend tax-free</td><td>${money(pbi)}</td></tr>`:'');
+ $('tb').innerHTML=rows.map(([l,v])=>`<tr><td>${l}</td><td>${money(v)}</td></tr>`).join('')+`<tr class="tot"><td>Total tax, Medicare &amp; HELP</td><td>${money(all)}</td></tr>`+(ifr?`<tr><td>Less franking credits (refundable)</td><td>${money(-ifr)}</td></tr><tr class="tot"><td>Net amount payable</td><td>${money(owe)}</td></tr>`:'')+(pbi?`<tr><td>Plus packaged benefits you spend tax-free</td><td>${money(pbi)}</td></tr>`:'');
  // refund
- if(wh===null){$('rf').textContent='—';$('rtb').innerHTML='';$('rfn').textContent='Withholding is estimated for 2026–27 only. Switch the income year to see it.'}
- else{const r=wh-all;$('rf').textContent=(r>=0?'':'-')+money(Math.abs(r)).replace('-','');$('rf').className='big '+(r>=0?'pos':'neg');
-  const pr=wPeriod(per,cyc,res,on('tft'),HL);
-  $('rtb').innerHTML=[[`PAYG withheld each ${cyc===52?'week':cyc===26?'fortnight':'month'}${HL?'<small>Includes study loan component</small>':''}`,pr],...(bon?[['Withheld from bonus<small>Schedule 5 marginal method</small>',whB]]:[]),['Total withheld for the year',wh],['Tax, Medicare &amp; HELP assessed',-all]].map(([l,v])=>`<tr><td>${l}</td><td>${money(v)}</td></tr>`).join('')+`<tr class="tot"><td>${r>=0?'Refund':'Amount to pay'}</td><td>${money(Math.abs(r))}</td></tr>`;
-  $('rfn').textContent=(sur?'The surcharge isn\'t withheld from pay, so it reduces your refund. ':'')+(useStd?'The $1,000 standard deduction isn\'t built into withholding, so it comes back at tax time. ':'')+(!on('tft')?'Without the tax-free threshold, more is withheld here; you get it back if this is your only job.':'')}
+ {const r=wh-owe,pn=cyc===52?'week':cyc===26?'fortnight':'month';$('rf').textContent=money(Math.abs(r));$('rf').className='big '+(r>=0?'pos':'neg');
+  $('rfl').textContent=r>=0?'Expected tax refund':'Expected amount to pay';
+  const rr=whSrc==='actual'?[['Tax withheld this year<small>As you entered</small>',wh]]:[[`PAYG withheld each ${pn}${HL?'<small>Includes study loan component</small>':''}`,pr],...(bon?[['Withheld from bonus<small>Schedule 5 marginal method</small>',whB]]:[]),...(j2?[[`Second job, withheld each ${pn}<small>No tax-free threshold</small>`,pr2]]:[]),['Total withheld for the year',wh]];
+  rr.push(['Tax, Medicare &amp; HELP assessed',-all]);if(ifr)rr.push(['Franking credits',ifr]);
+  $('rtb').innerHTML=rr.map(([l,v])=>`<tr><td>${l}</td><td>${money(v)}</td></tr>`).join('')+`<tr class="tot"><td>${r>=0?'Refund':'Amount to pay'}</td><td>${money(Math.abs(r))}</td></tr>`;
+  const nt=[];if(whSrc==='estimate'&&yr==='2026')nt.push('2025–26 estimate uses the ATO withholding formulas from 24 September 2025 (the HELP part was different before then).');
+  if(sur)nt.push('The surcharge isn\'t withheld from pay, so it reduces your refund.');if(useStd)nt.push('The $1,000 standard deduction isn\'t built into withholding, so it comes back at tax time.');
+  if(inv)nt.push('No tax is withheld from investment income, so it changes the refund.');if(!on('tft')&&whSrc==='estimate')nt.push('Without the tax-free threshold, more is withheld; you get it back if this is your only job.');
+  if(sapto&&whSrc==='estimate')nt.push('Employers may also reduce withholding for the seniors offset if you ask them; this estimate doesn\'t.');
+  $('rfn').textContent=nt.join(' ')}
  // super
- const srows=[[`Employer super (${+(rate*100).toFixed(2)}%)`+((oteBase*rate>sg+1)?'<small>Capped at max contribution base '+money(MCB[yr])+'</small>':''),sg]];
+ const srows=[...(sg2?[['Employer super, second job',sg2]]:[]),[`Employer super (${+(rate*100).toFixed(2)}%)`+((oteBase*rate>sg+1)?'<small>Capped at max contribution base '+money(MCB[yr])+'</small>':''),sg]];
  if(ss)srows.push(['Salary sacrifice',ss]);if(pc)srows.push(['Deductible personal contributions',pc]);
  srows.push([`Concessional contributions<small>${cfOn?'Cap '+money(baseCap)+' + carry-forward '+money(unusedTot)+' = '+money(cap):'Cap '+money(cap)} · ${cc>cap?'over by '+money(excess):money(cap-cc)+' room left'}</small>`,cc]);
  if(cfOn&&cfUsed){let left=cfUsed;const used=prior.filter(p=>p.unused>0).map(p=>{const u=Math.min(left,p.unused);left-=u;return u?fy(p.y)+' '+money(u):''}).filter(Boolean).join(', ');srows.push([`Carry-forward used<small>${used}</small>`,cfUsed])}
- const fundTax=ccIn*CONTRIB_TAX,d293inc=ti-excess+rfb,over=Math.max(0,d293inc+ccIn-D293),d293=Math.min(ccIn,over)*D293_RATE;
+ const fundTax=ccIn*CONTRIB_TAX,d293inc=ti-excess+rfb+invLoss,over=Math.max(0,d293inc+ccIn-D293),d293=Math.min(ccIn,over)*D293_RATE;
  srows.push(['Contributions tax in fund (15%)',-fundTax]);
  srows.push([`Division 293 tax (15%)<small>Income + contributions ${money(d293inc+ccIn)} vs ${money(D293)}</small>`,-d293]);
  if(excess)srows.push(['Fund tax on excess (15%)<small>Credited back as the offset above</small>',-excess*CONTRIB_TAX]);
- const ati=ti+rfb+ss+pc, listo=R&&ati<=LISTO.thresh?Math.min(LISTO.max,fundTax):0;
+ const ati=ti+rfb+ss+pc+invLoss, listo=R&&ati<=LISTO.thresh?Math.min(LISTO.max,fundTax):0;
  if(listo)srows.push(['Low income super tax offset<small>Contributions tax refunded to your fund, up to $500, when income is $37,000 or less</small>',listo]);
  const sn=cc-fundTax-d293-excess*CONTRIB_TAX+listo;
  $('snet').textContent=money(sn);
@@ -444,9 +505,11 @@ function calc(){
  $('s_tax').textContent=[HL?'HELP':'',on('tft')?'':'No tax-free threshold'].filter(Boolean).join(' · ');
  $('s_sup').textContent=`${+(rate*100).toFixed(2)}%`+(ss?' + sacrifice':'');
  $('s_pkg').textContent=[pbi?money(pbi)+' packaged':'',NL?'Novated lease':''].filter(Boolean).join(' · ');
- $('s_med').textContent=on('phi')?'Hospital cover':'No hospital cover';
+ $('s_med').textContent=[on('phi')?'Hospital cover':'No hospital cover',mex!=='none'?mex+' exemption':'',SAP?'Seniors offset':''].filter(Boolean).join(' · ');
+ $('s_oi').textContent=inv?money(inv):'';$('s_j2').textContent=[j2?money(j2):'',wact?'withheld entered':''].filter(Boolean).join(' · ');
  $('psum').innerHTML='<div class="lab">Your inputs</div><table>'+[['Income year',$('yrS').selectedOptions[0].text],['Residency',$('resS').selectedOptions[0].text],['Pay',money(a)+' '+$('unit').selectedOptions[0].text+(scale<1?' at '+Math.round(fte*100)+'% of full time':'')],['Paid',$('cyc').selectedOptions[0].text],['Study loan',HL?'Yes':'No'],['Private hospital cover',on('phi')?'Yes':'No'],['Employer super',(rate*100).toFixed(2).replace(/\.?0+$/,'')+'%'+(ss?', salary sacrifice '+money(ss):'')]].map(([k,v])=>`<tr><td>${k}</td><td>${esc2(v)}</td></tr>`).join('')+'</table><p class="hint">Printed '+new Date().toLocaleString('en-AU')+' from '+esc2(location.href.split('#')[0])+'. For study and education only.</p>';
- last={sal,ot,bon,gross,ti,base,off,tax,med,sur,hl,all,net,sg,cc,fundTax,d293,sn,wh,yr,res,listo,br,R,HL,rpi,medNote,dedUsed,useStd,cash,pc,ss,pbi,nlPre,ecm,excess,exOff,mr,mlsInc,mrate};
+ last={sal,ot,bon,gross,ti,base,off,tax,med,sur,hl,all,net,sg,cc,fundTax,d293,sn,wh,yr,res,listo,br,R,HL,rpi,medNote,dedUsed,useStd,cash,pc,ss,pbi,nlPre,ecm,excess,exOff,mr,mlsInc,mrate,j2,inv,iint,idiv,ifr,irent,ioth,sapto,mex,owe,whSrc,mlo,hasOther,sg2};
+ if(!SIM)validate({gross,ss,hpwRaw:val('hpw'),fteRaw:val('fte'),ded,j2,wact,inv,kidsRaw:val('kids'),dpwRaw:val('dpw')});
  if(!SIM){try{localStorage.setItem('austax',code())}catch(e){}schedX()}
 }
 let last={};
@@ -460,13 +523,13 @@ function load(c){const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));
 const saved={};
 function buildCf(){for(const el of document.querySelectorAll('#cfrows input'))saved[el.id]=el.value;
  const yr=+$('yrS').value;let h='';
- for(let y=yr-5;y<yr;y++)h+=`<div class="row"><label for="cf${y}" style="margin:0;align-self:center">${fy(y)} <small style="color:var(--mut);font-weight:400">cap ${money(CAP[y])}</small></label><input id="cf${y}" inputmode="decimal" placeholder="Contributed"></div>`;
- $('cfrows').innerHTML=h;for(let y=yr-5;y<yr;y++)if(saved['cf'+y]!=null)$('cf'+y).value=saved['cf'+y]}
-let tT;const msg=t=>{const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>m.classList.remove('on'),3800)};
+ for(let y=yr-5;y<yr;y++)h+=`<div class="row"><label for="cf${y}" style="margin:0;align-self:center">${fy(y)} <small style="color:var(--mut);font-weight:400">cap ${money(CAP[y])}</small></label><input id="cf${y}" class="m" inputmode="decimal" placeholder="Contributed"></div>`;
+ $('cfrows').innerHTML=h;if(typeof wrapMoney==='function')wrapMoney($('cfrows'));for(let y=yr-5;y<yr;y++)if(saved['cf'+y]!=null)$('cf'+y).value=saved['cf'+y]}
+let tT;const msg=(t,undo)=>{const m=$('msg');m.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{m.classList.remove('on');undo()};m.append(b)}m.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>m.classList.remove('on'),undo?7000:3800)};
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
 const PREVIEW=/[?&]preview=1/.test(location.search);if(PREVIEW)document.documentElement.classList.add('isprev');
 function doPrint(){if(framed&&!PREVIEW){msg('Printing works on the published GitHub site.');return}window.print()}
-function rowsOut(){const L=last;return[['Item','Annual ($)'],['Salary (excl. super)',L.sal],['Overtime',L.ot],['Bonus',L.bon],['Gross pay',L.gross],['Taxable income',L.ti],['Tax on taxable income',L.base],['Low income tax offset',-L.off],['Income tax',L.tax],['Medicare levy',L.med],['Medicare levy surcharge',L.sur],['Study loan repayment',L.hl],['Total tax, Medicare and HELP',L.all],['Take-home pay',L.net],['Take-home per fortnight',L.net/26],['Employer super',L.sg],['Concessional contributions',L.cc],['Contributions tax',-L.fundTax],['Division 293',-L.d293],['Net into super',L.sn],['PAYG withheld',L.wh??''],['Expected refund (negative = to pay)',L.wh==null?'':L.wh-L.all]]}
+function rowsOut(){const L=last;return[['Item','Annual ($)'],['Salary (excl. super)',L.sal],['Overtime',L.ot],['Bonus',L.bon],['Gross pay',L.gross],['Second job',L.j2],['Interest',L.iint],['Dividends',L.idiv],['Franking credits',L.ifr],['Net rental',L.irent],['Other income',L.ioth],['Taxable income',L.ti],['Tax on taxable income',L.base],['Low income tax offset',-L.off],['Seniors and pensioners tax offset',-L.sapto],['Income tax',L.tax],['Medicare levy',L.med],['Medicare levy surcharge',L.sur],['Study loan repayment',L.hl],['Total tax, Medicare and HELP',L.all],['Net payable after franking credits',L.owe],[L.hasOther?'After-tax income':'Take-home pay',L.net],['Take-home per fortnight',L.net/26],['Employer super',L.sg],['Concessional contributions',L.cc],['Contributions tax',-L.fundTax],['Division 293',-L.d293],['Net into super',L.sn],['Tax withheld ('+L.whSrc+')',L.wh],['Expected refund (negative = to pay)',L.wh-L.owe]]}
 function inputsOut(){return[['Input','Value'],['Income year',$('yrS').selectedOptions[0].text],['Residency',$('resS').selectedOptions[0].text],['Pay',$('inc').value+' '+$('unit').selectedOptions[0].text],['Paid',$('cyc').selectedOptions[0].text],['Study loan',on('hlp')?'Yes':'No'],['Private hospital cover',on('phi')?'Yes':'No'],['Standard deduction',on('std')?'Applied':'Not applied'],['Employer super rate %',$('sg').value],['Rates last edited',RATES_UPDATED],['Source','ato.gov.au'],['Note','For study and education only. Not tax advice.']]}
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function doCsv(){const r=[...rowsOut(),[],...inputsOut()];const csv='﻿'+r.map(x=>x.map(v=>{v=typeof v==='number'?Math.round(v):String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
@@ -498,6 +561,49 @@ $('yrS').addEventListener('change',()=>{buildCf();calc()});
 for(const id of ids)$(id).addEventListener(id==='yrS'?'blur':'input',calc);
 for(const id of ids)$(id).addEventListener('change',calc);
 
+// ---- ease of use: reset, money format, tips, warnings, phone bar
+function resetEls(els){for(const e of els){if(e.type==='range')continue;if(e.type==='checkbox')e.checked=e.defaultChecked;else if(e.tagName==='SELECT'){const o=[...e.options].find(o=>o.defaultSelected)||e.options[0];e.value=o.value}else e.value=e.defaultValue}}
+function setPk(v){st.pk=v;for(const x of $('pk').children)x.setAttribute('aria-pressed',x.dataset.v===v)}
+function afterReset(){fmtAll();calc();syncSl();$('rest').hidden=true}
+function resetAll(){const prev=code();resetEls(ids.map($));setPk('ex');for(const k in saved)delete saved[k];buildCf();afterReset();
+ msg('All inputs reset to the defaults.',()=>{load(prev);fmtAll();syncSl();msg('Your inputs are back.')})}
+$('rst').addEventListener('click',resetAll);
+document.addEventListener('click',e=>{const b=e.target.closest('.rsec');if(!b)return;const g=b.closest('.grp'),prev=code();
+ resetEls(g.querySelectorAll('input,select'));if(g.id==='gMain')setPk('ex');if(g.querySelector('#cfrows'))for(const k in saved)delete saved[k];
+ afterReset();const t=(g.querySelector('summary')?.firstChild?.textContent||'Pay').trim();msg(t+' reset.',()=>{load(prev);fmtAll();syncSl();msg('Section restored.')})});
+// money formatting
+function fmtEl(e){const v=e.value.trim();if(v==='')return;let n=num(v);if(!e.classList.contains('neg'))n=Math.max(0,n);e.value=n.toLocaleString('en-AU',{maximumFractionDigits:2})}
+function wrapMoney(root){for(const e of root.querySelectorAll('input.m')){if(e.parentElement.classList.contains('mw'))continue;const w=document.createElement('span');w.className='mw';e.before(w);w.append(e);e.addEventListener('blur',()=>fmtEl(e))}}
+function fmtAll(){for(const e of document.querySelectorAll('input.m'))fmtEl(e)}
+wrapMoney(document);
+// tips
+let tipOn=null;
+function tipClose(){if(tipOn){tipOn.setAttribute('aria-expanded','false');tipOn=null}$('tipbox').hidden=true}
+document.addEventListener('click',e=>{const t=e.target.closest('.tip');if(!t){if(!e.target.closest('#tipbox'))tipClose();return}
+ e.preventDefault();e.stopPropagation();if(tipOn===t){tipClose();return}tipClose();tipOn=t;t.setAttribute('aria-expanded','true');
+ const bx=$('tipbox');bx.textContent=t.dataset.t;bx.hidden=false;const r=t.getBoundingClientRect(),w=Math.min(300,innerWidth-20);
+ bx.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left-20))+'px';bx.style.top=(r.bottom+8+bx.offsetHeight>innerHeight?r.top-bx.offsetHeight-8:r.bottom+8)+'px'},true);
+addEventListener('scroll',tipClose,{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')tipClose()});
+// warnings
+function validate(o){const L=last,w=[],raw=id=>num($(id).value);
+ if(raw('ss')>o.gross&&raw('ss')>0)w.push(`Salary sacrifice is more than your pay, so only ${money(o.gross)} is used.`);
+ if(o.fteRaw>100)w.push('Hours worked is limited to 100% of full time. Add extra hours as overtime instead.');
+ if($('hpw').value.trim()!==''&&!(o.hpwRaw>0))w.push('Full-time hours must be more than 0, so 38 hours is used.');
+ if(o.dpwRaw>7)w.push('Days worked a week is limited to 7.');
+ if(o.kidsRaw%1)w.push(`Dependent children must be a whole number, so ${Math.floor(o.kidsRaw)} is used.`);
+ const negs=[...document.querySelectorAll('input.m:not(.neg),#hpw,#fte,#sg,#oth,#otw,#kids,#dpw')].filter(e=>num(e.value)<0);
+ if(negs.length)w.push('Negative amounts are treated as $0 (only rental and other income can be negative).');
+ if(o.ded>0&&o.ded>L.cash+o.j2+Math.max(0,o.inv))w.push('Deductions are more than your income, so taxable income is $0.');
+ if(o.wact>0&&o.wact>o.gross+o.j2)w.push('Tax withheld is more than your pay. Check the amount.');
+ if(raw('ifr')>0&&raw('idiv')<=0)w.push('Franking credits usually come with dividends. Check you\'ve entered the dividend too.');
+ if(raw('ifr')>raw('idiv')*.43+1&&raw('idiv')>0)w.push('Franking credits look high for those dividends (normally at most about 43% of a fully franked dividend).');
+ if(raw('sg')>0&&raw('sg')<12)w.push('Employer super below 12% is less than the super guarantee minimum.');
+ if(!L.R&&(on('sap')||$('mex').value!=='none'))w.push('The seniors offset and Medicare exemption apply only to residents, so they\'re ignored.');
+ $('vw').hidden=!w.length;$('vw').innerHTML=w.length?'<b>Please check</b><ul>'+w.map(x=>`<li>${esc2(x)}</li>`).join('')+'</ul>':'';
+ // phone bar
+ const pn={52:'week',26:'fortnight',12:'month'}[+$('cyc').value];$('mbl').textContent=L.hasOther?'After-tax income':'Take-home';$('mbn').textContent=money(L.net);$('mbf').textContent=money(L.net/+$('cyc').value)+' a '+pn}
+$('mbgo').addEventListener('click',()=>document.querySelector('.out').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}));
+if('IntersectionObserver'in window){const mbo=new IntersectionObserver(es=>{for(const e of es)$('mbar').classList.toggle('off',e.isIntersecting)},{threshold:.15});mbo.observe(document.querySelector('.out'))}
 // ---- study tools: re-run the calculator with other salaries
 let xT,NOX=false;
 function simRun(fn){const k={inc:$('inc').value,unit:$('unit').value,fte:$('fte').value,pk:st.pk};let r;SIM=true;
@@ -510,25 +616,28 @@ function renderBk(){const L=last,br=L.br,ti=L.ti,top=Math.max(220000,Math.ceil(t
  br.forEach(([hi,r],i)=>{const end=Math.min(hi,top);if(end>lo){h+=`<span style="width:${(end-lo)/top*100}%;background:${RAMP[Math.min(i+(br.length<5?5-br.length:0),4)]}" title="${money(lo)} to ${hi===Infinity?'and over':money(hi)}: ${pc2(r)}">${pc2(r)}</span>`}lo=hi});
  const m=marg(ti,br),left=Math.min(ti,top)/top*100;
  $('bk').innerHTML=`<div class="mk" style="left:${Math.max(4,Math.min(96,left))}%"><b>You: ${money(ti)}</b><i></i></div><div class="bar">${h}</div><div class="ax"><span>$0</span><span>${money(top/2)}</span><span>${money(top)}+</span></div>`;
- $('bkn').textContent=ti>0?`Each extra dollar you earn is taxed at ${pc2(m)}${L.R&&ti>ML.hi?' plus 2% Medicare':''}${L.HL&&L.rpi>HELP[L.yr][0]?' plus the study loan rate':''}, but your average income tax rate is ${pc2(L.tax/Math.max(ti,1))}, because lower slices of income are taxed at lower rates.`:'No taxable income.'}
+ $('bkn').textContent=ti>0?`Each extra dollar you earn is taxed at ${pc2(m)}${L.R&&ti>L.mlo?' plus Medicare':''}${L.HL&&L.rpi>HELP[L.yr][0]?' plus the study loan rate':''}, but your average income tax rate is ${pc2(L.tax/Math.max(ti,1))}, because lower slices of income are taxed at lower rates.`:'No taxable income.'}
 function renderRise(){const L=last;let r=val('rise');if($('riseU').value==='p')r=L.sal*r/100;
  if(!(r>0)||!(L.sal>0)){$('rz').innerHTML='<p class="hint">Enter a rise above zero.</p>';return}
  const [a,b]=simRun(run=>[run(L.sal),run(L.sal+r)]),d=b.net-a.net,ds=b.sn-a.sn;
  $('rz').innerHTML=`<div><b>${money(d)}</b><span>more take-home a year</span></div><div><b>${money(d/26)}</b><span>more a fortnight</span></div><div><b>${pc2(d/r)}</b><span>of the ${money(r)} rise you keep</span></div>`+(ds>0.5?`<div style="grid-column:1/-1"><span>Plus ${money(ds)} more a year into super, after contributions tax.</span></div>`:'')}
 function renderWork(){const L=last,li=(t,b)=>`<li><div><h4>${t}</h4>${b}</div></li>`,P=t=>`<p>${t}</p>`,C=t=>`<code>${t}</code>`;let h='';
- const g=[['Salary',L.sal],['Overtime',L.ot],['Bonus',L.bon]].filter(x=>x[1]>0.5);
- h+=li('Gross pay',P(g.map(x=>`${x[0]} ${C(money(x[1]))}`).join(' + ')+` = ${C(money(L.gross))}`));
+ const g=[['Salary',L.sal],['Overtime',L.ot],['Bonus',L.bon],['Second job',L.j2]].filter(x=>x[1]>0.5);
+ h+=li('Gross pay',P(g.map(x=>`${x[0]} ${C(money(x[1]))}`).join(' + ')+` = ${C(money(L.gross+L.j2))}`));
  const sub=[['salary sacrifice to super',L.ss],['salary packaging',L.pbi],['novated lease (before tax)',L.nlPre],[L.useStd?'standard deduction':'deductions',L.dedUsed],['deductible personal super',L.pc]].filter(x=>x[1]>0.5);
- h+=li('Taxable income',P(!sub.length&&!(L.excess>0.5)?`Same as gross pay: ${C(money(L.ti))}`:C(money(L.gross))+sub.map(x=>` − ${x[0]} ${C(money(x[1]))}`).join('')+(L.excess>0.5?` + excess super contributions ${C(money(L.excess))}`:'')+` = ${C(money(L.ti))}`));
+ const add=[['interest',L.iint],['dividends',L.idiv],['franking credits',L.ifr],['rental',L.irent],['other income',L.ioth]].filter(x=>Math.abs(x[1])>0.5);
+ h+=li('Taxable income',P(!sub.length&&!(L.excess>0.5)&&!add.length?`Same as gross pay: ${C(money(L.ti))}`:C(money(L.gross+L.j2))+add.map(x=>x[1]<0?` − ${x[0]} loss ${C(money(-x[1]))}`:` + ${x[0]} ${C(money(x[1]))}`).join('')+sub.map(x=>` − ${x[0]} ${C(money(x[1]))}`).join('')+(L.excess>0.5?` + excess super contributions ${C(money(L.excess))}`:'')+` = ${C(money(L.ti))}`));
  let lo=0,rows=[];for(const[hi,r]of L.br){if(L.ti>lo){const part=Math.min(L.ti,hi)-lo;rows.push(`${money(lo)}${hi===Infinity?' and over':' to '+money(hi)}: ${C(money(part))} × ${pc2(r)} = ${C(money(part*r))}`)}lo=hi}
  h+=li('Tax on each slice of income',rows.map(P).join('')+P(`Total ${C(money(L.base))}`));
  if(L.R){const t=L.ti,f=t<=LITO.t1?`Full offset of ${money(LITO.max)} (income ${money(LITO.t1)} or less)`:t<=LITO.t2?`${money(LITO.max)} − 5% × (${money(t)} − ${money(LITO.t1)}) = ${C(money(lito(t)))}`:t<=LITO.end?`${money(LITO.mid)} − 1.5% × (${money(t)} − ${money(LITO.t2)}) = ${C(money(lito(t)))}`:`Nil: income is above ${money(LITO.end)}`;
   h+=li('Low income tax offset',P(f)+(L.off<lito(t)-0.5?P(`Limited to the tax payable, ${C(money(L.off))}`):''))}
- h+=li('Income tax',P(`${C(money(L.base))}`+(L.off?` − offset ${C(money(L.off))}`:'')+(L.exOff?` − excess contributions offset ${C(money(L.exOff))}`:'')+` = ${C(money(L.tax))}`));
- h+=li('Medicare levy',P(!L.R?'Not payable by foreign residents or working holiday makers.':L.medNote==='Below the low-income threshold'?`Nil: taxable income is ${money(ML.lo)} or less.`:L.medNote==='Low-income reduction'?`Reduced: 10% × (${money(L.ti)} − ${money(ML.lo)}) = ${C(money(L.med))}`:L.medNote?`${L.medNote}: ${C(money(L.med))}`:`2% × ${money(L.ti)} = ${C(money(L.med))}`));
+ if(L.sapto)h+=li('Seniors and pensioners tax offset',P(`Up to ${money(SAPTO[L.yr].max)}, reduced by 12.5c for each dollar of rebate income over ${money(SAPTO[L.yr].sh)}: ${C(money(L.sapto))}`));
+ h+=li('Income tax',P(`${C(money(L.base))}`+(L.off?` − offset ${C(money(L.off))}`:'')+(L.sapto?` − seniors offset ${C(money(L.sapto))}`:'')+(L.exOff?` − excess contributions offset ${C(money(L.exOff))}`:'')+` = ${C(money(L.tax))}`));
+ h+=li('Medicare levy',P(!L.R?'Not payable by foreign residents or working holiday makers.':L.medNote==='Below the low-income threshold'?`Nil: taxable income is ${money(L.mlo)} or less.`:L.medNote==='Low-income reduction'?`Reduced: 10% × (${money(L.ti)} − ${money(L.mlo)}) = ${C(money(L.med))}`:L.medNote?`${L.medNote}: ${C(money(L.med))}`:`2% × ${money(L.ti)} = ${C(money(L.med))}`));
  if(L.sur)h+=li('Medicare levy surcharge',P(`${pc2(L.mr)} × ${money(L.mlsInc)} (income for surcharge purposes, no hospital cover) = ${C(money(L.sur))}`));
  if(L.HL){const[t,a,base,b]=HELP[L.yr],i=L.rpi;h+=li('Study loan repayment',P(`Repayment income ${C(money(i))}. `+(i<=t?`Nil: at or below ${money(t)}.`:i<=a?`15% × (${money(i)} − ${money(t)}) = ${C(money(L.hl))}`:i<=b?`${money(base)} + 17% × (${money(i)} − ${money(a)}) = ${C(money(L.hl))}`:`10% × ${money(i)} = ${C(money(L.hl))}`)))}
- h+=li('Take-home pay',P(`Cash pay ${C(money(L.cash))}`+(L.pc?` − personal super ${C(money(L.pc))}`:'')+(L.ecm?` − novated lease after tax ${C(money(L.ecm))}`:'')+` − tax, Medicare and HELP ${C(money(L.all))} = ${C(money(L.net))}`));
+ if(L.ifr)h+=li('Franking credits',P(`Credited against what you owe: ${C(money(L.all))} − ${C(money(L.ifr))} = ${C(money(L.owe))}`+(L.owe<0?' (the excess is refunded)':'')));
+ h+=li(L.hasOther?'After-tax income':'Take-home pay',P(`Cash pay ${C(money(L.cash))}`+(L.j2?` + second job ${C(money(L.j2))}`:'')+(L.iint+L.idiv+L.irent+L.ioth?` + other income ${C(money(L.iint+L.idiv+L.irent+L.ioth))}`:'')+(L.pc?` − personal super ${C(money(L.pc))}`:'')+(L.ecm?` − novated lease after tax ${C(money(L.ecm))}`:'')+` − ${L.ifr?'net tax payable':'tax, Medicare and HELP'} ${C(money(L.ifr?L.owe:L.all))} = ${C(money(L.net))}`));
  $('work').innerHTML=h}
 const SAL=[30000,40000,50000,60000,70000,80000,90000,100000,120000,150000,180000,200000,250000];
 function renderTab(){const L=last,me=Math.round(L.sal),rs=simRun(run=>SAL.map(run)),hl=L.HL;
@@ -542,7 +651,7 @@ $('dTab').addEventListener('toggle',()=>{if($('dTab').open)renderTab()});
 const FAQ=[
  ['What is the difference between my marginal and average tax rate?',`Your marginal rate is the rate on your next dollar of income, such as 30% for a resident earning between $45,001 and $135,000. Your average (effective) rate is your total tax divided by your income. It's always lower, because the first slices of income are taxed at lower rates or not at all. The bracket bar above shows both for your figures.`],
  ['What is the tax-free threshold?',`Australian residents pay no income tax on the first ${money(B.r2027[0][0])} of taxable income each year. Foreign residents don't get it, and working holiday makers are taxed from the first dollar at their own rates. If you have two jobs, you normally claim the threshold from only one employer, otherwise too little tax is withheld.`],
- ['How does the Medicare levy work?',`Residents pay ${MEDICARE_RATE*100}% of taxable income. It's reduced if your income is between ${money(ML.lo)} and ${money(ML.hi)} (single), or by family income. If you earn more than ${money(MLS_S[2027])} (single, 2026–27) and don't have private hospital cover, you also pay the Medicare levy surcharge of 1% to 1.5%.`],
+ ['How does the Medicare levy work?',`Residents pay ${MEDICARE_RATE*100}% of taxable income. It's reduced if your income is between ${money(ML[2027].lo)} and ${money(ML[2027].hi)} (single), or by family income. If you earn more than ${money(MLS_S[2027])} (single, 2026–27) and don't have private hospital cover, you also pay the Medicare levy surcharge of 1% to 1.5%.`],
  ['How are HELP and other study loan repayments worked out?',`From 2025–26 you repay only on income above the minimum, which is ${money(HELP[2027][0])} in 2026–27: 15% of the amount above it, then 17% in the next band, and 10% of all your repayment income at very high incomes. Repayment income includes salary-sacrificed super and reportable fringe benefits. Your employer withholds an estimate from each pay.`],
  ['Is super part of my take-home pay?',`No. Your employer pays super guarantee (12%) into your super fund on top of your salary, unless your pay is quoted as a package that includes super. The fund pays 15% tax on these contributions. Up to ${money(CAP[2027])} a year (2026–27) of before-tax contributions are taxed this way; amounts over the cap are taxed at your marginal rate instead.`],
  ['What is the $1,000 standard deduction?',`From the 2026–27 income year, residents with work income can choose a standard deduction of up to ${money(STD_DED)} for work expenses without keeping receipts, instead of claiming their actual work expenses. If your real expenses are higher, claim those instead. Tick the box under Tax settings to see the difference.`],
@@ -574,8 +683,8 @@ $('ratesview').innerHTML=
  `<h3>Offsets, levies and deductions</h3>`+tbl(['Item','Value'],[
   ['Low income tax offset',`${money(LITO.max)} to ${money(LITO.t1)}, reducing to nil at ${money(LITO.end)}`],
   ['Standard deduction (2026–27 on)',money(STD_DED)],
-  ['Medicare levy',`${MEDICARE_RATE*100}%; reduced between ${money(ML.lo)} and ${money(ML.hi)} (single)`],
-  ['Medicare family threshold',`${money(ML.fam)} + ${money(ML.kid)} per child`],
+  ['Medicare levy',`${MEDICARE_RATE*100}%; reduced between ${money(ML[2027].lo)} and ${money(ML[2027].hi)} (single)`],
+  ['Medicare family threshold',`${money(ML[2027].fam)} + ${money(ML[2027].kid)} per child`],
   ['Medicare levy surcharge (single)',`2026–27 from ${money(MLS_S[2027]+1)}; 2025–26 from ${money(MLS_S[2026]+1)}`],
   ['Surcharge tiers 2026–27',`1% to ${money(MLS_T[2027][0])}, 1.25% to ${money(MLS_T[2027][1])}, then 1.5%`]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join(''))+
  `<h3>Study loans (HELP)</h3>`+tbl(['Year','Starts above','15% band to','17% band to','10% of all income from'],Object.entries(HELP).reverse().map(([y,[t,a,,b]])=>`<tr><td>${fy(+y)}</td><td class="n">${money(t)}</td><td class="n">${money(a)}</td><td class="n">${money(b)}</td><td class="n">${money(b+1)}</td></tr>`).join(''))+
@@ -588,13 +697,15 @@ $('changelog').innerHTML=tbl(['Date','Change','Source'],RATE_CHANGES.map(([d,c,s
 $('checklog').innerHTML=(typeof CHECK_LOG==='undefined'||!CHECK_LOG.length)?'<p>No checks yet.</p>':tbl(['When','By','Pages','Result'],CHECK_LOG.slice().reverse().map(e=>`<tr><td class="n">${dt(e.at)}</td><td>${esc(e.by)}</td><td class="n">${esc(e.checked)}</td><td>${e.changed.length?'Changed: '+e.changed.map(esc).join(', '):'No changes'}${e.failed.length?'<br>Unreadable: '+e.failed.map(esc).join(', '):''}${e.note?'<br><small>'+esc(e.note)+'</small>':''}</td></tr>`).join(''));
 
 function syncSl(){const yr=$('unit').value==='year';$('sl').hidden=!yr;if(yr)$('sl').value=Math.min(400000,val('inc'))}
-$('sl').addEventListener('input',()=>{$('inc').value=$('sl').value;calc()});
+$('sl').addEventListener('input',()=>{$('inc').value=Number($('sl').value).toLocaleString('en-AU');calc()});
 $('inc').addEventListener('input',syncSl);$('unit').addEventListener('change',syncSl);
 $('lg').addEventListener('mouseover',e=>{const li=e.target.closest('li');if(!li)return;$('donut').classList.add('dim');for(const c of $('donut').querySelectorAll('circle[data-i]'))c.classList.toggle('hi',c.dataset.i===li.dataset.i)});
 $('lg').addEventListener('mouseleave',()=>$('donut').classList.remove('dim'));
 buildCf();
-let restored=false;const hs=location.hash.match(/^#s=(.+)$/);if(hs){try{load(decodeURIComponent(hs[1]));restored=true;history.replaceState(null,'',location.pathname)}catch(e){}}
-if(!restored){try{const c=localStorage.getItem('austax');if(c){load(c);restored=true}}catch(e){}}
+let restored=false,from='';const hs=location.hash.match(/^#s=(.+)$/);if(hs){try{load(decodeURIComponent(hs[1]));restored=true;from='link';history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+if(!restored){try{const c=localStorage.getItem('austax');if(c){load(c);restored=true;from='saved'}}catch(e){}}
+if(from&&!PREVIEW){$('rest').innerHTML=(from==='link'?'Opened with inputs from a share link.':'Showing your last inputs from this device.')+'<button type="button" id="restR">Start fresh</button>';$('rest').hidden=false;$('restR').addEventListener('click',resetAll)}
+fmtAll();
 if(!restored)calc();
 syncSl();
 }</script>
