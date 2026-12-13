@@ -147,6 +147,8 @@ input[type=range]{width:100%;min-height:28px;padding:0;border:0;background:none;
       <label class="chk"><input type="checkbox" id="nle"> Zero or low emissions car (FBT exempt)</label>
       <p class="hint" style="margin:0">Petrol cars use the employee contribution method: 20% of the car price is paid after tax so no FBT applies. Electric cars are paid fully before tax but count as reportable fringe benefits.</p>
     </div>
+    <div><label for="rfba">Other reportable fringe benefits (from your income statement) <button type="button" class="tip" aria-label="Explain" data-t="The reportable fringe benefits amount on your income statement in myGov, already grossed up by your employer. Don&#39;t include packaging or a novated lease you&#39;ve entered above. Leave 0 if you have none.">?</button></label><input id="rfba" class="m" inputmode="decimal" value="0"><p class="hint">Not taxed, but counted for HELP, the Medicare levy surcharge and Division 293.</p></div>
+    <label class="chk"><input type="checkbox" id="rfbx"> This amount is from a charity, public hospital or other FBT-exempt employer <button type="button" class="tip" aria-label="Explain" data-t="For the low income super tax offset and the seniors offset, the ATO counts benefits from these employers at 53% of the reported amount. HELP, the surcharge and Division 293 count the full amount.">?</button></label>
   </div></details>
 
   <details class="grp"><summary>Medicare &amp; family <small id="s_med"></small></summary><div class="body"><button type="button" class="rsec">Reset section</button>
@@ -233,6 +235,14 @@ td small{display:block;color:#a9c3d8;font-size:12px}
     <table id="stb"></table>
     <div class="warn" id="warn"></div>
   </section>
+  <section class="card" id="d293c" aria-live="polite" hidden>
+    <div class="lab">Division 293 check</div>
+    <div class="big" id="d293h"></div>
+    <p class="hint" id="d293s" style="margin:2px 0 0"></p>
+    <div class="dg" id="d293g"></div>
+    <table id="d293t"></table>
+    <ul class="d2tips" id="d293tips"></ul>
+  </section>
 </div>
 </div>
 
@@ -268,6 +278,11 @@ td small{display:block;color:#a9c3d8;font-size:12px}
 </section>
 
 <style>
+.dg{position:relative;height:16px;border-radius:8px;background:light-dark(#e6efe9,#16382a);margin:34px 0 10px;overflow:visible}
+.dg i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--ng);transition:width .4s}.dg i.ov{background:linear-gradient(90deg,var(--ng) 0 var(--t),#d9480f var(--t))}
+.dg b{position:absolute;top:-26px;transform:translateX(-50%);font-size:12px;font-weight:700;background:var(--ngold);color:#0d2a1a;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.dg s{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink);text-decoration:none}
+.d2tips{margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--mut);display:grid;gap:6px}
 .rsec{all:unset;cursor:pointer;justify-self:end;font-size:13px;color:var(--acc);padding:6px 2px;border-radius:6px}
 .rsec:hover{text-decoration:underline}.rsec:focus-visible{outline:3px solid var(--sky)}
 .rsec.top{margin:-10px 0 -12px}
@@ -379,7 +394,7 @@ const YEARS=Object.keys(B).filter(k=>/^r\d{4}$/.test(k)).map(k=>+k.slice(1)).fil
  $('yrS').innerHTML=YEARS.map(y=>`<option value="${y}"${y===def?' selected':''}>${y-1}–${String(y).slice(2)}</option>`).join('');
  for(const o of $('yrS').options)o.defaultSelected=o.selected;
  $('yrsTxt').innerHTML=YEARS.slice().reverse().map(y=>`<span style="white-space:nowrap">${y-1}–${String(y).slice(2)}</span>`).join(' and ').replace(/ and (?=.* and )/g,', ')}
-const ids=['yrS','resS','inc','unit','hpw','fte','dpw','cyc','oth','otm','otw','bon','tft','hlp','ded','std','sg','ss','pc','cf','pbt','pba','nl','nlc','nlr','nle','phi','sp','spi','kids','mex','sap','iint','idiv','ifr','irent','ioth','j2','wact'];
+const ids=['yrS','resS','inc','unit','hpw','fte','dpw','cyc','oth','otm','otw','bon','tft','hlp','ded','std','sg','ss','pc','cf','pbt','pba','nl','nlc','nlr','nle','phi','sp','spi','kids','mex','sap','iint','idiv','ifr','irent','ioth','j2','wact','rfba','rfbx'];
 function calc(){
  const yr=$('yrS').value,res=$('resS').value,R=res==='r',br=R?B['r'+yr]:B[res];
  const cyc=+$('cyc').value,unit=$('unit').value,hpw=val('hpw')||38,fte=Math.min(val('fte'),100)/100,dpw=Math.min(val('dpw'),7)||5;
@@ -404,7 +419,9 @@ function calc(){
  const NL=on('nl');$('nlbox').hidden=!NL;
  const nlc=val('nlc'),nlr=val('nlr'),ev=on('nle');
  const ecm=NL&&!ev?Math.min(nlr,nlc*.2):0, nlPre=NL?nlr-ecm:0;
- const fbTv=pbi+(NL&&ev?Math.min(nlr,nlc*.2):0), rfb=fbTv>RFB_MIN?fbTv*GU:0; // reportable only above $2,000 taxable value
+ const fbTv=pbi+(NL&&ev?Math.min(nlr,nlc*.2):0), rfbPk=fbTv>RFB_MIN?fbTv*GU:0; // reportable only above $2,000 taxable value
+ const rfbIn=val('rfba'), rfb=rfbPk+rfbIn;           // full amount: HELP, surcharge, Division 293
+ const rfbAdj=(pbt!=='none'?rfbPk*.53:rfbPk)+(on('rfbx')?rfbIn*.53:rfbIn); // adjusted fringe benefits total: LISTO, SAPTO
  // super
  const ss=Math.min(val('ss'),gross),pc=val('pc'),ded=val('ded');
  const cash=Math.max(0,gross-ss-pbi-nlPre);
@@ -421,7 +438,7 @@ function calc(){
  const ti=Math.max(0,Math.floor(cash+j2+inv-dedUsed-pc+excess));
  const base=bt(ti,br),exOff=excess*CONTRIB_TAX,off=R?Math.min(lito(ti),base):0;
  // seniors and pensioners tax offset (single rates)
- const SAP=R&&on('sap'),rebInc=ti+rfb+ss+pc+invLoss,Sy=SAPTO[yr];
+ const SAP=R&&on('sap'),rebInc=ti+rfbAdj+ss+pc+invLoss,Sy=SAPTO[yr];
  const sapFull=SAP&&rebInc<Sy.cut?Math.max(0,Sy.max-Math.max(0,rebInc-Sy.sh)*SAPTO.rate):0, sapto=Math.min(sapFull,Math.max(0,base-off));
  const tax=Math.max(0,base-off-sapto-exOff);
  // Medicare levy with low-income / family reduction
@@ -465,7 +482,7 @@ function calc(){
  for(const[l,v]of[['Interest',iint],['Dividends',idiv],['Franking credits (added to income)',ifr],[irent<0?'Rental loss':'Net rental income',irent],['Other income',ioth]])if(v)rows.push([l,v]);
  if(ss)rows.push(['Salary sacrifice to super',-ss]);
  if(pbi)rows.push(['Salary packaged (tax-free)',-pbi]);
- if(fbTv>0)rows.push([`Reportable fringe benefits<small>${rfb?'Not taxed; counted for HELP, surcharge and Division 293':'Taxable value $2,000 or less, so not reported'}</small>`,rfb]);
+ if(fbTv>0||rfbIn)rows.push([`Reportable fringe benefits<small>${rfb?'Not taxed; counted for HELP, surcharge and Division 293':'Taxable value $2,000 or less, so not reported'}</small>`,rfb]);
  if(nlPre)rows.push(['Novated lease, before tax',-nlPre]);
  if(useStd)rows.push(['Standard deduction for work expenses<small>Up to $1,000, no receipts needed</small>',-stdAmt]);else if(ded)rows.push(['Deductions',-ded]);
  if(pc)rows.push(['Deductible personal super',-pc]);
@@ -501,11 +518,28 @@ function calc(){
  srows.push(['Contributions tax in fund (15%)',-fundTax]);
  srows.push([`Division 293 tax (15%)<small>Income + contributions ${money(d293inc+ccIn)} vs ${money(D293)}</small>`,-d293]);
  if(excess)srows.push(['Fund tax on excess (15%)<small>Credited back as the offset above</small>',-excess*CONTRIB_TAX]);
- const ati=ti+rfb+ss+pc+invLoss, listo=R&&ati<=LISTO.thresh?Math.min(LISTO.max,fundTax):0;
+ const ati=ti+rfbAdj+ss+pc+invLoss, listo=R&&ati<=LISTO.thresh?Math.min(LISTO.max,fundTax):0;
  if(listo)srows.push(['Low income super tax offset<small>Contributions tax refunded to your fund, up to $500, when income is $37,000 or less</small>',listo]);
  const sn=cc-fundTax-d293-excess*CONTRIB_TAX+listo;
  $('snet').textContent=money(sn);
  $('stb').innerHTML=srows.map(([l,v])=>`<tr><td>${l}</td><td>${money(v)}</td></tr>`).join('')+`<tr class="tot"><td>Net into super</td><td>${money(sn)}</td></tr>`;
+ // Division 293 planner
+ {const lowTax=ccIn,tot=d293inc+lowTax,gap=D293-tot,show=tot>=150000||d293>0;$('d293c').hidden=!show;
+  if(show){$('d293h').textContent=gap>=0?money(gap)+' below':money(-gap)+' over';$('d293h').className='big '+(gap>=0?'pos':'neg');
+   $('d293s').textContent=gap>=0?`Your Division 293 income is ${money(tot)}, under the ${money(D293)} threshold, so no Division 293 tax.`:`Your Division 293 income is ${money(tot)}. Division 293 tax is 15% of the lesser of your contributions (${money(lowTax)}) and the excess (${money(-gap)}): ${money(d293)}.`;
+   const top=Math.max(D293*1.2,tot*1.08),pct=v=>Math.min(100,v/top*100);
+   $('d293g').innerHTML=`<i class="${gap<0?'ov':''}" style="width:${pct(tot)}%;--t:${(D293/tot*100).toFixed(1)}%"></i><s style="left:${pct(D293)}%"></s><b style="left:${pct(D293)}%">${money(D293)}</b>`;
+   $('d293t').innerHTML=[['Taxable income'+(excess?'<small>Excluding excess contributions</small>':''),ti-excess],['Reportable fringe benefits',rfb],['Net investment loss (added back)',invLoss],['Concessional super contributions'+(cfUsed?'<small>Includes carry-forward</small>':''),lowTax]].filter(r=>r[1]>0.5).map(([l,v])=>`<tr><td>${l}</td><td>${money(v)}</td></tr>`).join('')+`<tr class="tot"><td>Division 293 income</td><td>${money(tot)}</td></tr>`;
+   const tp=[];
+   if(gap>=0)tp.push(`You have about ${money(gap)} of room. A pay rise, bonus, fringe benefits or extra employer super that adds more than this would bring Division 293 into play.`);
+   tp.push('Salary sacrifice and deductible personal contributions don\'t change this total: they move income from taxable income into super contributions, and both are counted.');
+   if(rfb)tp.push('Fringe benefits and salary packaging count in full here, even though they\'re not taxed as income.');
+   if(invLoss)tp.push('Rental and investment losses are added back, so negative gearing doesn\'t lower this total.');
+   tp.push('Allowable deductions (work expenses, donations, income protection premiums) reduce taxable income and so reduce this total.');
+   if(cfUsed)tp.push(`Catch-up (carry-forward) contributions of ${money(cfUsed)} count in full and raise this total.`);
+   if(gap<0&&d293<lowTax*CONTRIB_TAX)tp.push(`Because you're only ${money(-gap)} over, Division 293 applies to that excess, not all your contributions.`);
+   if(gap<0)tp.push('Division 293 is still a concession: contributions are taxed at 30% in total, less than your marginal rate.');
+   $('d293tips').innerHTML=tp.map(t=>`<li>${esc2(t)}</li>`).join('')}}
  const w=[];
  if(d293)w.push(`Division 293 applies: ${money(d293)} is assessed to you separately.`);
  if(excess)w.push(cfOn?`You're ${money(excess)} over the cap even after carry-forward.`:`You're ${money(excess)} over the concessional cap. If your balance was under $500,000, try carry-forward.`);
@@ -520,7 +554,7 @@ function calc(){
  $('s_med').textContent=[on('phi')?'Hospital cover':'No hospital cover',mex!=='none'?mex+' exemption':'',SAP?'Seniors offset':''].filter(Boolean).join(' · ');
  $('s_oi').textContent=inv?money(inv):'';$('s_j2').textContent=[j2?money(j2):'',wact?'withheld entered':''].filter(Boolean).join(' · ');
  $('psum').innerHTML='<div class="lab">Your inputs</div><table>'+[['Income year',$('yrS').selectedOptions[0].text],['Residency',$('resS').selectedOptions[0].text],['Income',money(a)+' '+$('unit').selectedOptions[0].text+(scale<1?' at '+Math.round(fte*100)+'% of full time':'')],['Paid',$('cyc').selectedOptions[0].text],['Study loan',HL?'Yes':'No'],['Private hospital cover',on('phi')?'Yes':'No'],['Employer super',(rate*100).toFixed(2).replace(/\.?0+$/,'')+'%'+(ss?', salary sacrifice '+money(ss):'')]].map(([k,v])=>`<tr><td>${k}</td><td>${esc2(v)}</td></tr>`).join('')+'</table><p class="hint">Printed '+new Date().toLocaleString('en-AU')+' from '+esc2(location.href.split('#')[0])+'. For study and education only.</p>';
- last={sal,ot,bon,gross,ti,base,off,tax,med,sur,hl,all,net,sg,cc,fundTax,d293,sn,wh,yr,res,listo,br,R,HL,rpi,medNote,dedUsed,useStd,cash,pc,ss,pbi,nlPre,ecm,excess,exOff,mr,mlsInc,mrate,j2,inv,iint,idiv,ifr,irent,ioth,sapto,mex,owe,whSrc,mlo,hasOther,sg2};
+ last={sal,ot,bon,gross,ti,base,off,tax,med,sur,hl,all,net,sg,cc,fundTax,d293,sn,wh,yr,res,listo,br,R,HL,rpi,medNote,dedUsed,useStd,cash,pc,ss,pbi,nlPre,ecm,excess,exOff,mr,mlsInc,mrate,j2,inv,iint,idiv,ifr,irent,ioth,sapto,mex,owe,whSrc,mlo,hasOther,sg2,rfb,d293tot:d293inc+ccIn};
  if(!SIM)validate({gross,ss,hpwRaw:val('hpw'),fteRaw:val('fte'),ded,j2,wact,inv,kidsRaw:val('kids'),dpwRaw:val('dpw')});
  if(!SIM){try{localStorage.setItem('austax',code())}catch(e){}schedX()}
 }
@@ -541,7 +575,7 @@ let tT;const msg=(t,undo)=>{const m=$('msg');m.textContent=t;if(undo){const b=do
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
 const PREVIEW=/[?&]preview=1/.test(location.search);if(PREVIEW)document.documentElement.classList.add('isprev');
 function doPrint(){if(framed&&!PREVIEW){msg('Printing works on the published GitHub site.');return}window.print()}
-function rowsOut(){const L=last;return[['Item','Annual ($)'],['Salary (excl. super)',L.sal],['Overtime',L.ot],['Bonus',L.bon],['Gross pay',L.gross],['Second job',L.j2],['Interest',L.iint],['Dividends',L.idiv],['Franking credits',L.ifr],['Net rental',L.irent],['Other income',L.ioth],['Taxable income',L.ti],['Tax on taxable income',L.base],['Low income tax offset',-L.off],['Seniors and pensioners tax offset',-L.sapto],['Income tax',L.tax],['Medicare levy',L.med],['Medicare levy surcharge',L.sur],['Study loan repayment',L.hl],['Total tax, Medicare and HELP',L.all],['Net payable after franking credits',L.owe],[L.hasOther?'After-tax income':'Take-home pay',L.net],['Take-home per fortnight',L.net/26],['Employer super',L.sg],['Concessional contributions',L.cc],['Contributions tax',-L.fundTax],['Division 293',-L.d293],['Net into super',L.sn],['Tax withheld ('+L.whSrc+')',L.wh],['Expected refund (negative = to pay)',L.wh-L.owe]]}
+function rowsOut(){const L=last;return[['Item','Annual ($)'],['Salary (excl. super)',L.sal],['Overtime',L.ot],['Bonus',L.bon],['Gross pay',L.gross],['Second job',L.j2],['Interest',L.iint],['Dividends',L.idiv],['Franking credits',L.ifr],['Net rental',L.irent],['Other income',L.ioth],['Taxable income',L.ti],['Tax on taxable income',L.base],['Low income tax offset',-L.off],['Seniors and pensioners tax offset',-L.sapto],['Income tax',L.tax],['Medicare levy',L.med],['Medicare levy surcharge',L.sur],['Study loan repayment',L.hl],['Total tax, Medicare and HELP',L.all],['Net payable after franking credits',L.owe],['Reportable fringe benefits (not taxed)',L.rfb],['Division 293 income',L.d293tot],[L.hasOther?'After-tax income':'Take-home pay',L.net],['Take-home per fortnight',L.net/26],['Employer super',L.sg],['Concessional contributions',L.cc],['Contributions tax',-L.fundTax],['Division 293',-L.d293],['Net into super',L.sn],['Tax withheld ('+L.whSrc+')',L.wh],['Expected refund (negative = to pay)',L.wh-L.owe]]}
 function inputsOut(){return[['Input','Value'],['Income year',$('yrS').selectedOptions[0].text],['Residency',$('resS').selectedOptions[0].text],['Income',$('inc').value+' '+$('unit').selectedOptions[0].text],['Paid',$('cyc').selectedOptions[0].text],['Study loan',on('hlp')?'Yes':'No'],['Private hospital cover',on('phi')?'Yes':'No'],['Standard deduction',on('std')?'Applied':'Not applied'],['Employer super rate %',$('sg').value],['Rates last edited',RATES_UPDATED],['Source','ato.gov.au'],['Note','For study and education only. Not tax advice.']]}
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function doCsv(){const r=[...rowsOut(),[],...inputsOut()];const csv='﻿'+r.map(x=>x.map(v=>{v=typeof v==='number'?Math.round(v):String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
