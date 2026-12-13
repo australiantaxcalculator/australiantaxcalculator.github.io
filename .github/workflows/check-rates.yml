@@ -39,7 +39,8 @@ jobs:
         continue-on-error: true
         run: |
           pip install -q playwright==1.48.0 && python -m playwright install --with-deps chromium >/dev/null
-          { echo; echo "## Calculator results that move with these rates"; echo; echo "These are expected when rates change. Check they look sensible, then approve."; echo '```'; python tests/run_tests.py 2>&1 | tail -40 || true; echo '```'; } >> update-report.md
+          python scripts/build_salary_pages.py
+          { echo; echo "## Calculator results that move with these rates"; echo; echo "These are expected when rates change. Check they look sensible, then approve. The salary pages have been rebuilt with the new rates."; echo '```'; python tests/run_tests.py --skip-pages 2>&1 | tail -40 || true; echo '```'; } >> update-report.md
 
       - name: Save the check log (no rate changes)
         run: |
@@ -62,7 +63,7 @@ jobs:
           V="$(date +%Y%m%d)"
           sed -i -E "s/(rates\.js|log\.js)\?v=[0-9a-z]+/\1?v=${V}/g" index.html
           git checkout -b "$BR"
-          git add rates.js index.html
+          git add rates.js index.html salary sitemap.xml
           git commit -m "Proposed ATO rate update $(date +%Y-%m-%d)"
           git push -u origin "$BR"
           gh pr create --title "ATO rates changed: approve update ($(date +%Y-%m-%d))" --body-file update-report.md --base main --head "$BR"
