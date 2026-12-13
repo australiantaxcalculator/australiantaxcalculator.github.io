@@ -1,0 +1,1420 @@
+{
+ "about": "Fixed scenarios checked by hand against ATO examples. Expected figures are rewritten only with run_tests.py --update after a reviewed change.",
+ "cases": [
+  {
+   "name": "Default $50,000 2026-27",
+   "inputs": {},
+   "note": "Take-home $43,730, refund $230 (hand-checked)",
+   "expect": {
+    "ti": 50000,
+    "tax": 5270,
+    "med": 1000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 6270,
+    "net": 43730,
+    "wh": 6500,
+    "sn": 5100,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 56000
+   }
+  },
+  {
+   "name": "$50,000 with standard deduction",
+   "inputs": {
+    "inc": "50000",
+    "std": true
+   },
+   "note": "Take-home $44,065, refund $565",
+   "expect": {
+    "ti": 49000,
+    "tax": 4955,
+    "med": 980,
+    "sur": 0,
+    "hl": 0,
+    "owe": 5935,
+    "net": 44065,
+    "wh": 6500,
+    "sn": 5100,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 55000
+   }
+  },
+  {
+   "name": "$50,000 2025-26",
+   "inputs": {
+    "yrS": "2026"
+   },
+   "note": "Take-home $43,462, refund $222",
+   "expect": {
+    "ti": 50000,
+    "tax": 5538,
+    "med": 1000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 6538,
+    "net": 43462,
+    "wh": 6760,
+    "sn": 5100,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 56000
+   }
+  },
+  {
+   "name": "$75,000",
+   "inputs": {
+    "inc": "75000"
+   },
+   "note": "Take-home $60,480, refund $40",
+   "expect": {
+    "ti": 75000,
+    "tax": 13020,
+    "med": 1500,
+    "sur": 0,
+    "hl": 0,
+    "owe": 14520,
+    "net": 60480,
+    "wh": 14560,
+    "sn": 7650,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 84000
+   }
+  },
+  {
+   "name": "Foreign resident $80,000",
+   "inputs": {
+    "inc": "80000",
+    "resS": "f"
+   },
+   "note": "Refund -$28",
+   "expect": {
+    "ti": 80000,
+    "tax": 24000,
+    "med": 0,
+    "sur": 0,
+    "hl": 0,
+    "owe": 24000,
+    "net": 56000,
+    "wh": 23972,
+    "sn": 8160,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 89600
+   }
+  },
+  {
+   "name": "Working holiday maker $40,000",
+   "inputs": {
+    "inc": "40000",
+    "resS": "w"
+   },
+   "note": "",
+   "expect": {
+    "ti": 40000,
+    "tax": 6000,
+    "med": 0,
+    "sur": 0,
+    "hl": 0,
+    "owe": 6000,
+    "net": 34000,
+    "wh": 5980,
+    "sn": 4080,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 44800
+   }
+  },
+  {
+   "name": "$120,000 with HELP",
+   "inputs": {
+    "inc": "120000",
+    "hlp": true
+   },
+   "note": "",
+   "expect": {
+    "ti": 120000,
+    "tax": 26520,
+    "med": 2400,
+    "sur": 0,
+    "hl": 7570.8,
+    "owe": 36490.8,
+    "net": 83509.2,
+    "wh": 36556,
+    "sn": 12240,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 134400
+   }
+  },
+  {
+   "name": "$150,000 no private cover (surcharge)",
+   "inputs": {
+    "inc": "150000",
+    "phi": false
+   },
+   "note": "",
+   "expect": {
+    "ti": 150000,
+    "tax": 36570,
+    "med": 3000,
+    "sur": 1875,
+    "hl": 0,
+    "owe": 41445,
+    "net": 108555,
+    "wh": 39624,
+    "sn": 15300,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 168000
+   }
+  },
+  {
+   "name": "$150,000 with private cover",
+   "inputs": {
+    "inc": "150000",
+    "phi": true
+   },
+   "note": "",
+   "expect": {
+    "ti": 150000,
+    "tax": 36570,
+    "med": 3000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 39570,
+    "net": 110430,
+    "wh": 39624,
+    "sn": 15300,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 168000
+   }
+  },
+  {
+   "name": "$110,000 couple 2 kids no cover",
+   "inputs": {
+    "inc": "110000",
+    "sp": true,
+    "spi": "60000",
+    "kids": "2",
+    "phi": false
+   },
+   "note": "",
+   "expect": {
+    "ti": 110000,
+    "tax": 23520,
+    "med": 2200,
+    "sur": 0,
+    "hl": 0,
+    "owe": 25720,
+    "net": 84280,
+    "wh": 25740,
+    "sn": 11220,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 123200
+   }
+  },
+  {
+   "name": "$90,000 full Medicare exemption",
+   "inputs": {
+    "inc": "90000",
+    "mex": "full"
+   },
+   "note": "",
+   "expect": {
+    "ti": 90000,
+    "tax": 17520,
+    "med": 0,
+    "sur": 0,
+    "hl": 0,
+    "owe": 17520,
+    "net": 72480,
+    "wh": 17576,
+    "sn": 9180,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 100800
+   }
+  },
+  {
+   "name": "$90,000 half Medicare exemption",
+   "inputs": {
+    "inc": "90000",
+    "mex": "half"
+   },
+   "note": "",
+   "expect": {
+    "ti": 90000,
+    "tax": 17520,
+    "med": 900,
+    "sur": 0,
+    "hl": 0,
+    "owe": 18420,
+    "net": 71580,
+    "wh": 18460,
+    "sn": 9180,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 100800
+   }
+  },
+  {
+   "name": "$60,000 with salary sacrifice $10,000",
+   "inputs": {
+    "inc": "60000",
+    "ss": "10000"
+   },
+   "note": "",
+   "expect": {
+    "ti": 50000,
+    "tax": 5270,
+    "med": 1000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 6270,
+    "net": 43730,
+    "wh": 6500,
+    "sn": 14620,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 67200
+   }
+  },
+  {
+   "name": "$100,000 personal deductible contribution $5,000",
+   "inputs": {
+    "inc": "100000",
+    "pc": "5000"
+   },
+   "note": "",
+   "expect": {
+    "ti": 95000,
+    "tax": 19020,
+    "med": 1900,
+    "sur": 0,
+    "hl": 0,
+    "owe": 20920,
+    "net": 74080,
+    "wh": 22568,
+    "sn": 14450,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 112000
+   }
+  },
+  {
+   "name": "$300,000 Division 293",
+   "inputs": {
+    "inc": "300000"
+   },
+   "note": "",
+   "expect": {
+    "ti": 300000,
+    "tax": 100870,
+    "med": 6000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 106870,
+    "net": 193130,
+    "wh": 106912,
+    "sn": 22749.72,
+    "d293": 4874.94,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 332499.6
+   }
+  },
+  {
+   "name": "$200,000 + $20,000 fringe benefits",
+   "inputs": {
+    "inc": "200000",
+    "rfba": "20000"
+   },
+   "note": "Division 293 income $244,000",
+   "expect": {
+    "ti": 200000,
+    "tax": 55870,
+    "med": 4000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 59870,
+    "net": 140130,
+    "wh": 59904,
+    "sn": 20400,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 20000,
+    "d293tot": 244000
+   }
+  },
+  {
+   "name": "$230,000 + $10,000 fringe benefits",
+   "inputs": {
+    "inc": "230000",
+    "rfba": "10000"
+   },
+   "note": "Division 293 tax $2,640",
+   "expect": {
+    "ti": 230000,
+    "tax": 69370,
+    "med": 4600,
+    "sur": 0,
+    "hl": 0,
+    "owe": 73970,
+    "net": 156030,
+    "wh": 74048,
+    "sn": 20820,
+    "d293": 2640,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 10000,
+    "d293tot": 267600
+   }
+  },
+  {
+   "name": "$230,000 + $10,000 FB + $10,000 salary sacrifice",
+   "inputs": {
+    "inc": "230000",
+    "rfba": "10000",
+    "ss": "10000"
+   },
+   "note": "Over the $32,500 cap by $5,100: the excess is left out of Division 293 income and contributions (ITAA 1997 s293-20, s293-25), so Division 293 tax $1,875",
+   "expect": {
+    "ti": 225100,
+    "tax": 66400,
+    "med": 4502,
+    "sur": 0,
+    "hl": 0,
+    "owe": 70902,
+    "net": 149098,
+    "wh": 69316,
+    "sn": 30085,
+    "d293": 1875,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 10000,
+    "d293tot": 262500
+   }
+  },
+  {
+   "name": "$90,000 HELP + $12,000 fringe benefits",
+   "inputs": {
+    "inc": "90000",
+    "hlp": true,
+    "rfba": "12000"
+   },
+   "note": "HELP $4,870.80",
+   "expect": {
+    "ti": 90000,
+    "tax": 17520,
+    "med": 1800,
+    "sur": 0,
+    "hl": 4870.8,
+    "owe": 24190.8,
+    "net": 65809.2,
+    "wh": 22412,
+    "sn": 9180,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 12000,
+    "d293tot": 112800
+   }
+  },
+  {
+   "name": "$30,000 hospital packaging",
+   "inputs": {
+    "inc": "30000",
+    "rfba": "8000",
+    "rfbx": true
+   },
+   "note": "LISTO $500",
+   "expect": {
+    "ti": 30000,
+    "tax": 1070,
+    "med": 198.9,
+    "sur": 0,
+    "hl": 0,
+    "owe": 1268.9,
+    "net": 28731.1,
+    "wh": 1872,
+    "sn": 3560,
+    "d293": 0,
+    "listo": 500,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 8000,
+    "d293tot": 41600
+   }
+  },
+  {
+   "name": "$30,000 low income super offset",
+   "inputs": {
+    "inc": "30000"
+   },
+   "note": "",
+   "expect": {
+    "ti": 30000,
+    "tax": 1070,
+    "med": 198.9,
+    "sur": 0,
+    "hl": 0,
+    "owe": 1268.9,
+    "net": 28731.1,
+    "wh": 1872,
+    "sn": 3560,
+    "d293": 0,
+    "listo": 500,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 33600
+   }
+  },
+  {
+   "name": "Seniors offset $45,000",
+   "inputs": {
+    "inc": "45000",
+    "sap": true
+   },
+   "note": "Offset $1,109.25",
+   "expect": {
+    "ti": 45000,
+    "tax": 2585.75,
+    "med": 73.2,
+    "sur": 0,
+    "hl": 0,
+    "owe": 2658.95,
+    "net": 42341.05,
+    "wh": 4888,
+    "sn": 4590,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 1109.25,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 50400
+   }
+  },
+  {
+   "name": "Seniors couple $35,000",
+   "inputs": {
+    "inc": "35000",
+    "sap": true,
+    "sapst": "couple"
+   },
+   "note": "Offset $1,101.25",
+   "expect": {
+    "ti": 35000,
+    "tax": 718.75,
+    "med": 0,
+    "sur": 0,
+    "hl": 0,
+    "owe": 718.75,
+    "net": 34281.25,
+    "wh": 3120,
+    "sn": 4070,
+    "d293": 0,
+    "listo": 500,
+    "sapto": 1101.25,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 39200
+   }
+  },
+  {
+   "name": "Franking credits only",
+   "inputs": {
+    "inc": "0",
+    "idiv": "7000",
+    "ifr": "3000"
+   },
+   "note": "Refund $3,000",
+   "expect": {
+    "ti": 10000,
+    "tax": 0,
+    "med": 0,
+    "sur": 0,
+    "hl": 0,
+    "owe": -3000,
+    "net": 10000,
+    "wh": 0,
+    "sn": 0,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 10000
+   }
+  },
+  {
+   "name": "$70,000 + interest $2,000 + rent loss",
+   "inputs": {
+    "inc": "70000",
+    "iint": "2000",
+    "irent": "-5000"
+   },
+   "note": "",
+   "expect": {
+    "ti": 67000,
+    "tax": 10620,
+    "med": 1340,
+    "sur": 0,
+    "hl": 0,
+    "owe": 11960,
+    "net": 55040,
+    "wh": 12948,
+    "sn": 7140,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 80400
+   }
+  },
+  {
+   "name": "$80,000 + second job $20,000",
+   "inputs": {
+    "inc": "80000",
+    "j2": "20000"
+   },
+   "note": "",
+   "expect": {
+    "ti": 100000,
+    "tax": 20520,
+    "med": 2000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 22520,
+    "net": 77480,
+    "wh": 19760,
+    "sn": 10200,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 112000
+   }
+  },
+  {
+   "name": "Income rise $10,000 from 1 January",
+   "inputs": {
+    "inc": "100000",
+    "rise": "10000",
+    "rised": "2027-01-01"
+   },
+   "note": "Extra $4,959; same as flat $104,959",
+   "expect": {
+    "ti": 104958,
+    "tax": 22007.4,
+    "med": 2099.16,
+    "sur": 0,
+    "hl": 0,
+    "owe": 24106.56,
+    "net": 80852.34,
+    "wh": 24128,
+    "sn": 10705.81,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 117553.07
+   }
+  },
+  {
+   "name": "Flat $104,959",
+   "inputs": {
+    "inc": "104959"
+   },
+   "note": "",
+   "expect": {
+    "ti": 104959,
+    "tax": 22007.7,
+    "med": 2099.18,
+    "sur": 0,
+    "hl": 0,
+    "owe": 24106.88,
+    "net": 80852.12,
+    "wh": 24128,
+    "sn": 10705.82,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 117554.08
+   }
+  },
+  {
+   "name": "$240,000 + rise $20,000 from 1 March",
+   "inputs": {
+    "inc": "240000",
+    "rise": "20000",
+    "rised": "2027-03-01"
+   },
+   "note": "Division 293 tax $3,943",
+   "expect": {
+    "ti": 246684,
+    "tax": 76877.8,
+    "med": 4933.68,
+    "sur": 0,
+    "hl": 0,
+    "owe": 81811.48,
+    "net": 164873.45,
+    "wh": 81848,
+    "sn": 21218.93,
+    "d293": 3942.93,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 276286.19
+   }
+  },
+  {
+   "name": "$80,000 + annual leave paid in service $5,000",
+   "inputs": {
+    "inc": "80000",
+    "lvamt": "5000",
+    "lvtype": "svc"
+   },
+   "note": "",
+   "expect": {
+    "ti": 85000,
+    "tax": 16020,
+    "med": 1700,
+    "sur": 0,
+    "hl": 0,
+    "owe": 17720,
+    "net": 67280,
+    "wh": 17732,
+    "sn": 8670,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 95200
+   }
+  },
+  {
+   "name": "$80,000 + annual leave on leaving $5,000",
+   "inputs": {
+    "inc": "80000",
+    "lvamt": "5000",
+    "lvtype": "term"
+   },
+   "note": "",
+   "expect": {
+    "ti": 85000,
+    "tax": 16020,
+    "med": 1700,
+    "sur": 0,
+    "hl": 0,
+    "owe": 17720,
+    "net": 67280,
+    "wh": 17732,
+    "sn": 8160,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 94600
+   }
+  },
+  {
+   "name": "$200,000 + annual leave on redundancy $20,000",
+   "inputs": {
+    "inc": "200000",
+    "lvamt": "20000",
+    "lvtype": "red"
+   },
+   "note": "Offset $3,000",
+   "expect": {
+    "ti": 220000,
+    "tax": 61870,
+    "med": 4400,
+    "sur": 0,
+    "hl": 0,
+    "owe": 66270,
+    "net": 153730,
+    "wh": 66304,
+    "sn": 20400,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 3000,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 244000
+   }
+  },
+  {
+   "name": "$30,000 + annual leave on redundancy $10,000",
+   "inputs": {
+    "inc": "30000",
+    "lvamt": "10000",
+    "lvtype": "red"
+   },
+   "note": "No offset, refund $1,577",
+   "expect": {
+    "ti": 40000,
+    "tax": 2695,
+    "med": 800,
+    "sur": 0,
+    "hl": 0,
+    "owe": 3495,
+    "net": 36505,
+    "wh": 5072,
+    "sn": 3060,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 43600
+   }
+  },
+  {
+   "name": "Genuine redundancy $60,000, 10 years",
+   "inputs": {
+    "inc": "80000",
+    "rdamt": "60000",
+    "rdyrs": "10",
+    "rdage": "45"
+   },
+   "note": "Fully tax-free",
+   "expect": {
+    "ti": 80000,
+    "tax": 14520,
+    "med": 1600,
+    "sur": 0,
+    "hl": 0,
+    "owe": 16120,
+    "net": 123880,
+    "wh": 16172,
+    "sn": 8160,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 60000,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 89600
+   }
+  },
+  {
+   "name": "Genuine redundancy $120,000, 5 years, age 55",
+   "inputs": {
+    "inc": "80000",
+    "rdamt": "120000",
+    "rdyrs": "5",
+    "rdage": "55"
+   },
+   "note": "Tax-free $47,603, tax $23,167",
+   "expect": {
+    "ti": 80000,
+    "tax": 14520,
+    "med": 1600,
+    "sur": 0,
+    "hl": 0,
+    "owe": 39287.04,
+    "net": 160712.96,
+    "wh": 39339.04,
+    "sn": 8160,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 47603,
+    "etpTax": 23167.04,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 89600
+   }
+  },
+  {
+   "name": "Other termination $50,000, age 62, $150,000",
+   "inputs": {
+    "inc": "150000",
+    "rdamt": "50000",
+    "rdtype": "other",
+    "rdage": "62"
+   },
+   "note": "Tax $14,500",
+   "expect": {
+    "ti": 150000,
+    "tax": 36570,
+    "med": 3000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 54070,
+    "net": 145930,
+    "wh": 54124,
+    "sn": 15300,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 14500,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 168000
+   }
+  },
+  {
+   "name": "LSL on leaving, $5,000 1978-93 part",
+   "inputs": {
+    "inc": "150000",
+    "lslamt": "20000",
+    "lsltype": "term",
+    "lsl78": "5000"
+   },
+   "note": "Offset $350",
+   "expect": {
+    "ti": 170000,
+    "tax": 43620,
+    "med": 3400,
+    "sur": 0,
+    "hl": 0,
+    "owe": 47020,
+    "net": 122980,
+    "wh": 47048,
+    "sn": 15300,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 350,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 188000
+   }
+  },
+  {
+   "name": "LSL on redundancy $30,000, $100,000",
+   "inputs": {
+    "inc": "100000",
+    "lslamt": "30000",
+    "lsltype": "red"
+   },
+   "note": "No offset",
+   "expect": {
+    "ti": 130000,
+    "tax": 29520,
+    "med": 2600,
+    "sur": 0,
+    "hl": 0,
+    "owe": 32120,
+    "net": 97880,
+    "wh": 32168,
+    "sn": 10200,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 142000
+   }
+  },
+  {
+   "name": "LSL on redundancy $30,000, $200,000",
+   "inputs": {
+    "inc": "200000",
+    "lslamt": "30000",
+    "lsltype": "red"
+   },
+   "note": "Offset $4,500",
+   "expect": {
+    "ti": 230000,
+    "tax": 64870,
+    "med": 4600,
+    "sur": 0,
+    "hl": 0,
+    "owe": 69470,
+    "net": 160530,
+    "wh": 69504,
+    "sn": 19800,
+    "d293": 600,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 4500,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 254000
+   }
+  },
+  {
+   "name": "Pre-1978 LSL $10,000",
+   "inputs": {
+    "inc": "100000",
+    "lslamt": "10000",
+    "lsltype": "term",
+    "lslpre": "10000"
+   },
+   "note": "Adds $500 to taxable income",
+   "expect": {
+    "ti": 100500,
+    "tax": 20670,
+    "med": 2010,
+    "sur": 0,
+    "hl": 0,
+    "owe": 22680,
+    "net": 87320,
+    "wh": 22724,
+    "sn": 10200,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 112500
+   }
+  },
+  {
+   "name": "Private health $3,000, $110,000, reduce",
+   "inputs": {
+    "inc": "110000",
+    "phi": true,
+    "phip": "3000"
+   },
+   "note": "$241.17 repaid",
+   "expect": {
+    "ti": 110000,
+    "tax": 23520,
+    "med": 2200,
+    "sur": 0,
+    "hl": 0,
+    "owe": 25961.17,
+    "net": 84038.83,
+    "wh": 25740,
+    "sn": 11220,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": -241.17,
+    "rfb": 0,
+    "d293tot": 123200
+   }
+  },
+  {
+   "name": "Private health $3,000, $110,000, claim",
+   "inputs": {
+    "inc": "110000",
+    "phi": true,
+    "phip": "3000",
+    "phim": "tax"
+   },
+   "note": "$482.37 refund",
+   "expect": {
+    "ti": 110000,
+    "tax": 23520,
+    "med": 2200,
+    "sur": 0,
+    "hl": 0,
+    "owe": 25237.63,
+    "net": 84762.37,
+    "wh": 25740,
+    "sn": 11220,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 482.37,
+    "rfb": 0,
+    "d293tot": 123200
+   }
+  },
+  {
+   "name": "$60,000 + business income $40,000",
+   "inputs": {
+    "inc": "60000",
+    "biz": "40000"
+   },
+   "note": "Small business offset $1,000",
+   "expect": {
+    "ti": 100000,
+    "tax": 19520,
+    "med": 2000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 21520,
+    "net": 78480,
+    "wh": 9724,
+    "sn": 6120,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 1000,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 107200
+   }
+  },
+  {
+   "name": "Business loss -$10,000",
+   "inputs": {
+    "inc": "60000",
+    "biz": "-10000"
+   },
+   "note": "",
+   "expect": {
+    "ti": 50000,
+    "tax": 5270,
+    "med": 1000,
+    "sur": 0,
+    "hl": 0,
+    "owe": 6270,
+    "net": 43730,
+    "wh": 9724,
+    "sn": 6120,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 57200
+   }
+  },
+  {
+   "name": "Monthly $8,000",
+   "inputs": {
+    "inc": "8000",
+    "unit": "month"
+   },
+   "note": "",
+   "expect": {
+    "ti": 96000,
+    "tax": 19320,
+    "med": 1920,
+    "sur": 0,
+    "hl": 0,
+    "owe": 21240,
+    "net": 74760,
+    "wh": 21268,
+    "sn": 9792,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 107520
+   }
+  },
+  {
+   "name": "Part-time 60% of $90,000",
+   "inputs": {
+    "inc": "90000",
+    "fte": "60"
+   },
+   "note": "",
+   "expect": {
+    "ti": 54000,
+    "tax": 6530,
+    "med": 1080,
+    "sur": 0,
+    "hl": 0,
+    "owe": 7610,
+    "net": 46390,
+    "wh": 7800,
+    "sn": 5508,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 60480
+   }
+  },
+  {
+   "name": "$500,000 2025-26 with HELP",
+   "inputs": {
+    "yrS": "2026",
+    "inc": "500000",
+    "hlp": true
+   },
+   "note": "",
+   "expect": {
+    "ti": 500000,
+    "tax": 191138,
+    "med": 10000,
+    "sur": 0,
+    "hl": 50000,
+    "owe": 251138,
+    "net": 248862,
+    "wh": 251212,
+    "sn": 21000,
+    "d293": 4500,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 530000
+   }
+  },
+  {
+   "name": "No tax-free threshold claimed $40,000",
+   "inputs": {
+    "inc": "40000",
+    "tft": false
+   },
+   "note": "",
+   "expect": {
+    "ti": 40000,
+    "tax": 2695,
+    "med": 800,
+    "sur": 0,
+    "hl": 0,
+    "owe": 3495,
+    "net": 36505,
+    "wh": 9048,
+    "sn": 4080,
+    "d293": 0,
+    "listo": 0,
+    "sapto": 0,
+    "lvOff": 0,
+    "sbito": 0,
+    "rdFree": 0,
+    "etpTax": 0,
+    "phiAdj": 0,
+    "rfb": 0,
+    "d293tot": 44800
+   }
+  }
+ ]
+}

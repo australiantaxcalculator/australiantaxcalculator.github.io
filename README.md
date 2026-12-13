@@ -11,6 +11,10 @@ A personal tool for study and education purposes only, not affiliated with the A
 | `scripts/watchlist.json` | The ATO pages to watch and which figures each one feeds | You, if you add a rate |
 | `scripts/check_ato.py` | Reads each ATO page, compares it with last month, writes `log.js` | — |
 | `.github/workflows/check-rates.yml` | Runs the check on the 1st of each month | — |
+| `.github/workflows/tests.yml` | Runs the automatic tests on every push | — |
+| `tests/run_tests.py` | Automatic tests: 88 independent tax/Medicare/HELP checks plus 48 hand-checked scenarios in `tests/golden.json` | — |
+| `tests/sanity.js` | Quick checks that the rates in `rates.js` make sense | — |
+| `img/`, `robots.txt`, `sitemap.xml` | Site icon, share preview picture, search engine files | — |
 
 ## Set up (once)
 1. Create a public repository on GitHub and upload all these files, keeping the folders.
@@ -28,5 +32,10 @@ A personal tool for study and education purposes only, not affiliated with the A
 One-time setting needed: **Settings → Actions → General → Workflow permissions**: choose "Read and write permissions" and tick **"Allow GitHub Actions to create and approve pull requests"**.
 
 New income years appear in the calculator's year menu automatically once every figure for that year is in `rates.js`.
+
+## Tests
+Every push runs the tests on GitHub (Actions → Tests). A green tick means all figures still match. To run them on your own computer:
+`pip install playwright && python -m playwright install chromium && python tests/run_tests.py`.
+If a rate change is meant to move the results, check the new figures, then run `python tests/run_tests.py --update` to record them.
 
 Expect proposals around the May Budget, 1 July and February (super cap indexation).
