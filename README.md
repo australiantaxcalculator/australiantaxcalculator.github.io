@@ -15,6 +15,7 @@ A personal tool for study and education purposes only, not affiliated with the A
 | `tests/run_tests.py` | Automatic tests: 88 independent tax/Medicare/HELP checks plus 48 hand-checked scenarios in `tests/golden.json` | — |
 | `tests/sanity.js` | Quick checks that the rates in `rates.js` make sense | — |
 | `img/`, `robots.txt`, `sitemap.xml` | Site icon, share preview picture, search engine files | — |
+| `fonts/` | Hanken Grotesk font, hosted here so no visitor data goes to Google (SIL Open Font License) | — |
 | `salary/` | 40 "after tax" pages (e.g. `/salary/80000-after-tax/`) and a list page | Made by `scripts/build_salary_pages.py`; don't edit by hand |
 | `scripts/build_salary_pages.py` | Builds the salary pages and `sitemap.xml` from the real calculator | — |
 
@@ -39,6 +40,12 @@ New income years appear in the calculator's year menu automatically once every f
 The 40 salary pages are built from the calculator itself, so they always match it. The monthly update rebuilds them automatically
 whenever it proposes new rates. If you change `rates.js` or the calculator by hand, run `python scripts/build_salary_pages.py`
 before pushing; the tests fail if the pages are out of date. To change which salaries have pages, edit `SALARIES` at the top of the script.
+
+## Security
+- No server, sign-in, cookies or tracking. Inputs stay in the visitor's browser.
+- Every page carries a Content Security Policy: scripts, fonts and data can only come from this site.
+- The Excel download is written by the page itself (no outside library); CSV downloads block spreadsheet formulas.
+- Keep two-factor sign-in on for the GitHub account and organisation; GitHub always serves github.io over HTTPS.
 
 ## Tests
 Every push runs the tests on GitHub (Actions → Tests). A green tick means all figures still match. To run them on your own computer:

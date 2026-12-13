@@ -122,7 +122,9 @@ ul.notes{margin:0;padding-left:20px}ul.notes li{margin:8px 0}
 
 def head(title, desc, path, extra=''):
     return f'''<!DOCTYPE html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Made by scripts/build_salary_pages.py from the calculator. Do not edit by hand. -->
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
@@ -132,8 +134,7 @@ def head(title, desc, path, extra=''):
 <meta property="og:type" content="article"><meta property="og:site_name" content="Australian Tax Calculator"><meta property="og:locale" content="en_AU">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/img/share.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="preload" href="/fonts/hanken-grotesk-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 {extra}<style>{CSS}</style></head><body><main class="wrap">
 '''
 
