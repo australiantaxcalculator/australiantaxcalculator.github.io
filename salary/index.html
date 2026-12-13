@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Made by scripts/build_salary_pages.py from the calculator. Do not edit by hand. -->
+<title>Take-home pay for common salaries in Australia 2026–27</title>
+<meta name="description" content="After-tax pay for 40 salaries from $25,000 to $500,000 in 2026–27: per year, per fortnight and with a HELP debt, using ATO rates.">
+<link rel="canonical" href="https://australiantaxcalculator.github.io/salary/">
+<meta name="theme-color" content="#00843D">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Australian Tax Calculator"><meta property="og:locale" content="en_AU">
+<meta property="og:title" content="Take-home pay for common salaries in Australia 2026–27"><meta property="og:description" content="After-tax pay for 40 salaries from $25,000 to $500,000 in 2026–27: per year, per fortnight and with a HELP debt, using ATO rates.">
+<meta property="og:url" content="https://australiantaxcalculator.github.io/salary/"><meta property="og:image" content="https://australiantaxcalculator.github.io/img/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--ng:#00843D;--ngold:#FFCD00;--bg:light-dark(#eef5f0,#04170d);--card:light-dark(#fff,#0a2516);--line:light-dark(#cfe3d6,#1b4430);--dev:#006B32;--dev2:#004D24;--ink:light-dark(#0d2a1a,#e6f3ea);--mut:light-dark(#4f6a5a,#9dbba8);--acc:light-dark(#006B32,#4fd08b)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(90deg,var(--ng) 0 62%,var(--ngold) 62%) top/100% 8px no-repeat,var(--bg);color:var(--ink);font:400 16px/1.55 "Hanken Grotesk",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+a{color:var(--acc)}
+.crumb{font-size:14px;color:var(--mut);margin-bottom:6px}.crumb a{color:var(--mut);display:inline-block;padding:10px 0;margin:-10px 0}
+h1{font-weight:300;font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 10px}
+h2{font-weight:500;font-size:22px;margin:0 0 12px}
+.lead{font-size:18px;margin:0 0 20px}
+.hero{background:linear-gradient(155deg,var(--dev),var(--dev2));color:#fff;border-radius:24px;padding:22px;margin-bottom:18px;border-top:6px solid var(--ngold)}
+.hero .lab{color:var(--ngold);font-size:14px}.hero .big{font-size:clamp(40px,8vw,56px);font-weight:300;line-height:1.1}
+.per{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.per div{background:#ffffff1a;border-radius:12px;padding:10px 12px}.per b{display:block;font-size:20px;font-weight:500}.per small{color:#cfe3dc}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:600;color:var(--mut);font-size:13px;border-top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
+tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
+td small{display:block;color:var(--mut);font-size:12px}
+.src{position:relative;font-size:11px;font-weight:600;padding:2px 5px;margin-left:6px;border:1px solid currentColor;border-radius:5px;text-decoration:none;color:var(--acc)}
+.src::after{content:"";position:absolute;inset:-13px -10px}
+.up{color:var(--acc);font-weight:600}.hint{font-size:14px;color:var(--mut);margin:12px 0 0}
+ul.notes{margin:0;padding-left:20px}ul.notes li{margin:8px 0}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;background:var(--dev);color:#fff;text-decoration:none;font-weight:600}
+.btn.alt{background:none;color:var(--acc);border:1.5px solid var(--acc)}
+.near{display:flex;flex-wrap:wrap;gap:8px}
+.near a{display:inline-flex;min-height:44px;align-items:center;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);font-weight:500}
+.near a[aria-current]{background:var(--dev);color:#fff;border-color:var(--dev)}
+.foot{font-size:13px;color:var(--mut);margin-top:26px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.list td a{display:inline-block;padding:6px 0;font-weight:600}
+.list th.n{white-space:normal}
+@media(max-width:480px){.list table{font-size:14px}.list td.n,.list th.n{padding-left:6px}.card.list{padding:14px}}
+@media(max-width:640px){.two{grid-template-columns:1fr}.per b{font-size:17px}}
+</style></head><body><main class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href="/">Tax calculator</a> › Salaries</nav>
+<h1>Take-home pay for common salaries (2026–27)</h1>
+<p class="lead">Pick a salary for the full working: tax slices, HELP, the 2025–26 comparison and notes for that income. For your own details, use the <a href="/">calculator</a>.</p>
+<section class="card list"><table>
+<tr><th>Salary</th><th class="n">Take-home a year</th><th class="n">A fortnight</th><th class="n">With HELP</th></tr>
+<tr><td><a href="/salary/25000-after-tax/">$25,000</a></td><td class="n">$24,680</td><td class="n">$949</td><td class="n">$24,680</td></tr><tr><td><a href="/salary/30000-after-tax/">$30,000</a></td><td class="n">$28,731</td><td class="n">$1,105</td><td class="n">$28,731</td></tr><tr><td><a href="/salary/35000-after-tax/">$35,000</a></td><td class="n">$32,481</td><td class="n">$1,249</td><td class="n">$32,481</td></tr><tr><td><a href="/salary/40000-after-tax/">$40,000</a></td><td class="n">$36,505</td><td class="n">$1,404</td><td class="n">$36,505</td></tr><tr><td><a href="/salary/45000-after-tax/">$45,000</a></td><td class="n">$40,405</td><td class="n">$1,554</td><td class="n">$40,405</td></tr><tr><td><a href="/salary/50000-after-tax/">$50,000</a></td><td class="n">$43,730</td><td class="n">$1,682</td><td class="n">$43,730</td></tr><tr><td><a href="/salary/55000-after-tax/">$55,000</a></td><td class="n">$47,055</td><td class="n">$1,810</td><td class="n">$47,055</td></tr><tr><td><a href="/salary/60000-after-tax/">$60,000</a></td><td class="n">$50,380</td><td class="n">$1,938</td><td class="n">$50,380</td></tr><tr><td><a href="/salary/65000-after-tax/">$65,000</a></td><td class="n">$53,705</td><td class="n">$2,066</td><td class="n">$53,705</td></tr><tr><td><a href="/salary/70000-after-tax/">$70,000</a></td><td class="n">$57,080</td><td class="n">$2,195</td><td class="n">$57,009</td></tr><tr><td><a href="/salary/75000-after-tax/">$75,000</a></td><td class="n">$60,480</td><td class="n">$2,326</td><td class="n">$59,659</td></tr><tr><td><a href="/salary/80000-after-tax/">$80,000</a></td><td class="n">$63,880</td><td class="n">$2,457</td><td class="n">$62,309</td></tr><tr><td><a href="/salary/85000-after-tax/">$85,000</a></td><td class="n">$67,280</td><td class="n">$2,588</td><td class="n">$64,959</td></tr><tr><td><a href="/salary/90000-after-tax/">$90,000</a></td><td class="n">$70,680</td><td class="n">$2,718</td><td class="n">$67,609</td></tr><tr><td><a href="/salary/95000-after-tax/">$95,000</a></td><td class="n">$74,080</td><td class="n">$2,849</td><td class="n">$70,259</td></tr><tr><td><a href="/salary/100000-after-tax/">$100,000</a></td><td class="n">$77,480</td><td class="n">$2,980</td><td class="n">$72,909</td></tr><tr><td><a href="/salary/105000-after-tax/">$105,000</a></td><td class="n">$80,880</td><td class="n">$3,111</td><td class="n">$75,559</td></tr><tr><td><a href="/salary/110000-after-tax/">$110,000</a></td><td class="n">$84,280</td><td class="n">$3,242</td><td class="n">$78,209</td></tr><tr><td><a href="/salary/115000-after-tax/">$115,000</a></td><td class="n">$87,680</td><td class="n">$3,372</td><td class="n">$80,859</td></tr><tr><td><a href="/salary/120000-after-tax/">$120,000</a></td><td class="n">$91,080</td><td class="n">$3,503</td><td class="n">$83,509</td></tr><tr><td><a href="/salary/125000-after-tax/">$125,000</a></td><td class="n">$94,480</td><td class="n">$3,634</td><td class="n">$86,159</td></tr><tr><td><a href="/salary/130000-after-tax/">$130,000</a></td><td class="n">$97,880</td><td class="n">$3,765</td><td class="n">$88,804</td></tr><tr><td><a href="/salary/135000-after-tax/">$135,000</a></td><td class="n">$101,280</td><td class="n">$3,895</td><td class="n">$91,354</td></tr><tr><td><a href="/salary/140000-after-tax/">$140,000</a></td><td class="n">$104,330</td><td class="n">$4,013</td><td class="n">$93,554</td></tr><tr><td><a href="/salary/145000-after-tax/">$145,000</a></td><td class="n">$107,380</td><td class="n">$4,130</td><td class="n">$95,754</td></tr><tr><td><a href="/salary/150000-after-tax/">$150,000</a></td><td class="n">$110,430</td><td class="n">$4,247</td><td class="n">$97,954</td></tr><tr><td><a href="/salary/160000-after-tax/">$160,000</a></td><td class="n">$116,530</td><td class="n">$4,482</td><td class="n">$102,354</td></tr><tr><td><a href="/salary/170000-after-tax/">$170,000</a></td><td class="n">$122,630</td><td class="n">$4,717</td><td class="n">$106,754</td></tr><tr><td><a href="/salary/180000-after-tax/">$180,000</a></td><td class="n">$128,730</td><td class="n">$4,951</td><td class="n">$111,154</td></tr><tr><td><a href="/salary/190000-after-tax/">$190,000</a></td><td class="n">$134,830</td><td class="n">$5,186</td><td class="n">$115,830</td></tr><tr><td><a href="/salary/200000-after-tax/">$200,000</a></td><td class="n">$140,130</td><td class="n">$5,390</td><td class="n">$120,130</td></tr><tr><td><a href="/salary/210000-after-tax/">$210,000</a></td><td class="n">$145,430</td><td class="n">$5,593</td><td class="n">$124,430</td></tr><tr><td><a href="/salary/220000-after-tax/">$220,000</a></td><td class="n">$150,730</td><td class="n">$5,797</td><td class="n">$128,730</td></tr><tr><td><a href="/salary/230000-after-tax/">$230,000</a></td><td class="n">$156,030</td><td class="n">$6,001</td><td class="n">$133,030</td></tr><tr><td><a href="/salary/240000-after-tax/">$240,000</a></td><td class="n">$161,330</td><td class="n">$6,205</td><td class="n">$137,330</td></tr><tr><td><a href="/salary/250000-after-tax/">$250,000</a></td><td class="n">$166,630</td><td class="n">$6,409</td><td class="n">$141,630</td></tr><tr><td><a href="/salary/275000-after-tax/">$275,000</a></td><td class="n">$179,880</td><td class="n">$6,918</td><td class="n">$152,380</td></tr><tr><td><a href="/salary/300000-after-tax/">$300,000</a></td><td class="n">$193,130</td><td class="n">$7,428</td><td class="n">$163,130</td></tr><tr><td><a href="/salary/400000-after-tax/">$400,000</a></td><td class="n">$246,130</td><td class="n">$9,467</td><td class="n">$206,130</td></tr><tr><td><a href="/salary/500000-after-tax/">$500,000</a></td><td class="n">$299,130</td><td class="n">$11,505</td><td class="n">$249,130</td></tr>
+</table></section>
+<p class="foot">For study and education only. Not affiliated with the ATO. Figures are for a full-year Australian resident with no other income
+who claims the tax-free threshold and has private hospital cover. Rates checked 13 December 2026. Sources: ato.gov.au.</p>
+</main></body></html>

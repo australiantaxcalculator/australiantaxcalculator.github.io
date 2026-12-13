@@ -306,6 +306,7 @@ td small{display:block;color:var(--mut);font-size:12px}.out td small{color:#a9c3
 </style>
 <section class="learn noprint" id="learn" aria-label="Learn">
   <h2>Learn how it works</h2>
+  <p class="hint" style="margin:-4px 0 10px">Quick answers: <a href="/salary/">take-home pay for 40 common salaries</a>, from $25,000 to $500,000.</p>
   <div class="xall" data-x="#learn details:not(.faq details)" role="group" aria-label="Open or close all learning sections"><button type="button" data-o="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Expand all</button><button type="button" data-o="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>Collapse all</button></div>
   <details id="dWork"><summary>Step-by-step working <small>the maths for your figures</small></summary><div class="bd"><ol class="wk" id="work"></ol></div></details>
   <details id="dRev"><summary>Reverse calculator <small>salary needed for a take-home amount</small></summary><div class="bd">
@@ -314,7 +315,7 @@ td small{display:block;color:var(--mut);font-size:12px}.out td small{color:#a9c3
     <button type="button" id="rvgo">Find salary</button></div>
     <p class="rvout" id="rvout" aria-live="polite"></p>
     <p class="hint">Uses your current settings (year, residency, HELP, super, deductions). Salary is per year, excluding super.</p></div></details>
-  <details id="dTab"><summary>Salary table <small>take-home at common salaries</small></summary><div class="bd" tabindex="0" role="region" aria-label="Salary table"><div id="stab"></div><p class="hint">Uses your current settings; your own salary is highlighted if it's in the list.</p></div></details>
+  <details id="dTab"><summary>Salary table <small>take-home at common salaries</small></summary><div class="bd" tabindex="0" role="region" aria-label="Salary table"><div id="stab"></div><p class="hint">Uses your current settings; your own salary is highlighted if it's in the list. <a href="/salary/">A full page for each salary</a> shows the working, HELP and year comparison.</p></div></details>
   <details id="dFaq"><summary>Common questions</summary><div class="bd faq" id="faq"></div></details>
 </section>
 <section class="info" id="info" aria-label="Rates and update log">
@@ -914,8 +915,10 @@ $('qhlp').addEventListener('change',()=>{$('hlp').checked=$('qhlp').checked;calc
 $('hlp').addEventListener('change',()=>{$('qhlp').checked=on('hlp')});
 buildCf();
 let restored=false,from='';const hs=location.hash.match(/^#s=(.+)$/);if(hs){try{load(decodeURIComponent(hs[1]));restored=true;from='link';history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+// links from the salary pages: ?income=80000&help=1&year=2027
+{const qp=new URLSearchParams(location.search),v=Math.round(+qp.get('income'));if(!restored&&v>0&&v<1e8){$('inc').value=v;$('unit').value='year';const y=qp.get('year');if(y&&[...$('yrS').options].some(o=>o.value===y))$('yrS').value=y;$('hlp').checked=qp.get('help')==='1';restored=true;from='salary';history.replaceState(null,'',location.pathname);calc()}}
 if(!restored){try{const c=localStorage.getItem('austax');if(c){load(c);restored=true;from='saved'}}catch(e){}}
-if(from&&!PREVIEW){$('rest').innerHTML=(from==='link'?'Opened with inputs from a share link.':'Showing your last inputs from this device.')+'<button type="button" id="restR">Start fresh</button>';$('rest').hidden=false;$('restR').addEventListener('click',resetAll)}
+if(from&&!PREVIEW){$('rest').innerHTML=(from==='link'?'Opened with inputs from a share link.':from==='salary'?'Opened from a salary page. Add your own details below.':'Showing your last inputs from this device.')+'<button type="button" id="restR">Start fresh</button>';$('rest').hidden=false;$('restR').addEventListener('click',resetAll)}
 fmtAll();
 if(!restored)calc();
 syncSl();

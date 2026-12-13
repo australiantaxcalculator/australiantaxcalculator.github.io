@@ -15,6 +15,8 @@ A personal tool for study and education purposes only, not affiliated with the A
 | `tests/run_tests.py` | Automatic tests: 88 independent tax/Medicare/HELP checks plus 48 hand-checked scenarios in `tests/golden.json` | — |
 | `tests/sanity.js` | Quick checks that the rates in `rates.js` make sense | — |
 | `img/`, `robots.txt`, `sitemap.xml` | Site icon, share preview picture, search engine files | — |
+| `salary/` | 40 "after tax" pages (e.g. `/salary/80000-after-tax/`) and a list page | Made by `scripts/build_salary_pages.py`; don't edit by hand |
+| `scripts/build_salary_pages.py` | Builds the salary pages and `sitemap.xml` from the real calculator | — |
 
 ## Set up (once)
 1. Create a public repository on GitHub and upload all these files, keeping the folders.
@@ -32,6 +34,11 @@ A personal tool for study and education purposes only, not affiliated with the A
 One-time setting needed: **Settings → Actions → General → Workflow permissions**: choose "Read and write permissions" and tick **"Allow GitHub Actions to create and approve pull requests"**.
 
 New income years appear in the calculator's year menu automatically once every figure for that year is in `rates.js`.
+
+## Salary pages
+The 40 salary pages are built from the calculator itself, so they always match it. The monthly update rebuilds them automatically
+whenever it proposes new rates. If you change `rates.js` or the calculator by hand, run `python scripts/build_salary_pages.py`
+before pushing; the tests fail if the pages are out of date. To change which salaries have pages, edit `SALARIES` at the top of the script.
 
 ## Tests
 Every push runs the tests on GitHub (Actions → Tests). A green tick means all figures still match. To run them on your own computer:

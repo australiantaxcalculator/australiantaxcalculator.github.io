@@ -8,6 +8,7 @@ Two parts:
  1. Independent check. Tax, low income tax offset, Medicare levy and HELP are worked out again here in Python,
     straight from the ATO rules, for resident incomes from $18,000 to $1,000,000 in both years, and compared
     with the page to within $1.
+ 3. Salary pages. The 40 'after tax' pages must match what the calculator gives today.
  2. Golden cases. Fixed scenarios (super, Division 293, fringe benefits, leave, redundancy, private health,
     sole trader, seniors offset and more) whose results were checked by hand against ATO examples.
     The page must still give the same figures.
@@ -110,6 +111,14 @@ def main():
         print(f'golden.json rewritten from the current page ({len(golden["cases"])} cases)')
     for e in errors:
         fails.append('page error: ' + e)
+    # 3. the salary pages must match the calculator
+    if not update and '--skip-pages' not in sys.argv:
+        import subprocess
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'build_salary_pages.py'), '--check'], capture_output=True, text=True)
+        if r.returncode:
+            fails.append('salary pages out of date: run python scripts/build_salary_pages.py\n' + r.stdout.strip())
+        else:
+            print('salary pages up to date')
     print(f'{n} scenarios checked, {len(fails)} problem(s)')
     for f in fails:
         print('  FAIL', f)
